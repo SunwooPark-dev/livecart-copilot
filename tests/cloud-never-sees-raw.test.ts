@@ -167,4 +167,46 @@ describe("raw comment text never reaches a cloud call", () => {
     expect(cloudCalls[0].prompt).toContain(SAFE_COMMENT);
     expect(maskPii(SAFE_COMMENT).containsPrivateInfo).toBe(false);
   });
+
+  it("keeps independently listed fixture secrets out of the cloud classify prompt", async () => {
+    const { readFileSync } = await import("node:fs");
+    const { resolve } = await import("node:path");
+    const data = JSON.parse(
+      readFileSync(resolve(import.meta.dirname, "../data/comments-200.json"), "utf8"),
+    ) as {
+      comments: Array<{ text: string; labels: { contains_private_info: boolean }; secrets?: string[] }>;
+    };
+    const piiComments = data.comments.filter((c) => c.labels.contains_private_info);
+    expect(piiComments).toHaveLength(30);
+    const { provider, cloudCalls } = recordingProvider();
+    for (const comment of piiComments) {
+      await classifyComment(comment.text, {
+        provider,
+        nanoAvailability: "unavailable",
+      });
+      const prompt = cloudCalls.at(-1)?.prompt ?? "";
+      for (const secret of comment.secrets ?? []) {
+        expect(prompt, `leaked ${secret} from: ${comment.text}`).not.toContain(secret);
+      }
+    }
+  });
+
+  it("preserves a locally detected PII flag when the cloud classifier disagrees", async () => {
+    const { provider, cloudCalls } = recordingProvider({
+      inCloudDecision: {
+        intent: "order",
+        is_easy: true,
+        contains_private_info: false,
+        route: "cloud",
+        risk: "low",
+      },
+    });
+    const result = await classifyComment(PII_COMMENT, {
+      provider,
+      nanoAvailability: "unavailable",
+    });
+    expect(result.decision.contains_private_info).toBe(true);
+    expect(result.decision.route).toBe("local");
+    expect(leaksRawSecrets(PII_COMMENT, cloudCalls[0].prompt)).toBe(false);
+  });
 });

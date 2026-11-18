@@ -2,7 +2,7 @@ import { availabilityLabel, probeNanoAvailability } from "./ai/availability";
 import { createDemoProvider } from "./ai/demoProvider";
 import { createFirebaseProvider } from "./ai/firebaseProvider";
 import { generateOrderSheet, type OrderLine } from "./ai/generate";
-import { maskPii } from "./ai/masker";
+import { lineItemFromComment } from "./ai/orders";
 import { classifyComment } from "./ai/router";
 import { initFirebase, isAppCheckFlagOn } from "./config/firebase";
 import type { ClassifyResult, NanoAvailability, RouterProvider } from "./types";
@@ -35,6 +35,8 @@ let simulateOff = false;
 let live = false;
 let modelReady = false;
 let nextId = 1;
+let saleId = 0;
+let pending = 0;
 const feed: FeedItem[] = [];
 const orders: OrderLine[] = [];
 let questionCount = 0;
@@ -44,6 +46,7 @@ const originalComments: string[] = [];
 let lastGenerate = "";
 let lastGenerateSource = "";
 let statusNotice = "";
+let draft = "";
 
 async function boot() {
   nano = await probeNanoAvailability();
@@ -51,6 +54,8 @@ async function boot() {
 }
 
 function render() {
+  const box = root!.querySelector<HTMLTextAreaElement>("textarea[name=comment]");
+  if (box) draft = box.value;
   const cfgNote = configured
     ? `Firebase project: ready. App Check flag is ${isAppCheckFlagOn() ? "on (S2 wiring still TODO)" : "off (TODO S2)"}.`
     : "Firebase config is not set. This session uses an on-browser demo provider. Nothing leaves this page.";
@@ -77,7 +82,7 @@ function render() {
         <h2>Live comments</h2>
         <div class="feed" id="feed">${feed.map(renderComment).join("") || "<p class='notice'>Start the sale, then replay samples or type a comment.</p>"}</div>
         <form class="composer" id="composer">
-          <textarea name="comment" placeholder="Type a comment (synthetic only)…" ${!live ? "disabled" : ""}></textarea>
+          <textarea name="comment" placeholder="Type a comment (synthetic only)…" ${!live ? "disabled" : ""}>${escapeHtml(draft)}</textarea>
           <button type="submit" class="primary" ${!live ? "disabled" : ""}>Classify comment</button>
         </form>
       </section>
@@ -108,8 +113,9 @@ function render() {
     const box = root!.querySelector<HTMLTextAreaElement>("textarea[name=comment]");
     const text = box?.value.trim() ?? "";
     if (!text) return;
-    void handleComment(text);
+    draft = "";
     if (box) box.value = "";
+    void handleComment(text);
   });
 }
 
@@ -117,7 +123,11 @@ function renderComment(item: FeedItem): string {
   const d = item.result.decision;
   const pii = d.contains_private_info ? `<span class="badge warn">PII held locally</span>` : "";
   const override = d.overrideApplied ? `<span class="badge warn">override: ${d.overrideReason}</span>` : "";
-  const shown = d.contains_private_info ? item.result.maskedText : item.text;
+  const shown = d.intent === "spam"
+    ? "Spam hidden"
+    : d.contains_private_info
+      ? item.result.maskedText
+      : item.text;
   return `<article class="comment">
     <div class="meta">
       <span class="badge ${item.result.inferenceSource}">${item.result.inferenceSource}</span>
@@ -131,7 +141,22 @@ function renderComment(item: FeedItem): string {
   </article>`;
 }
 
+function resetSale() {
+  saleId += 1;
+  pending = 0;
+  feed.splice(0, feed.length);
+  orders.splice(0, orders.length);
+  questionCount = 0;
+  spamCount = 0;
+  otherCount = 0;
+  originalComments.splice(0, originalComments.length);
+  lastGenerate = "";
+  lastGenerateSource = "";
+  draft = "";
+}
+
 async function onStart() {
+  resetSale();
   live = true;
   statusNotice = "Live sale started. Classify comments on-device when Nano is ready; otherwise the app masks first, then classifies in the cloud.";
   render();
@@ -166,25 +191,33 @@ async function replaySamples() {
 }
 
 async function handleComment(text: string) {
-  originalComments.push(text);
-  const result = await classifyComment(text, {
-    provider,
-    nanoAvailability: modelReady ? "available" : nano,
-    simulateNanoUnavailable: simulateOff,
-  });
-  feed.unshift({ id: nextId++, text, result });
-  applyToLists(text, result);
-  statusNotice = result.notice ?? `Classified via ${result.inferenceSource}.`;
-  render();
+  const currentSale = saleId;
+  pending += 1;
+  try {
+    const result = await classifyComment(text, {
+      provider,
+      nanoAvailability: modelReady ? "available" : nano,
+      simulateNanoUnavailable: simulateOff,
+    });
+    if (currentSale !== saleId) return;
+    originalComments.push(text);
+    feed.unshift({ id: nextId++, text, result });
+    applyToLists(text, result);
+    statusNotice = result.notice ?? `Classified via ${result.inferenceSource}.`;
+  } catch (error) {
+    if (currentSale !== saleId) return;
+    draft = draft || text;
+    statusNotice = `Could not classify that comment: ${error instanceof Error ? error.message : String(error)}. The text was kept in the box so you can retry.`;
+  } finally {
+    if (currentSale === saleId) pending = Math.max(0, pending - 1);
+    render();
+  }
 }
 
 function applyToLists(text: string, result: ClassifyResult) {
   const d = result.decision;
   if (d.intent === "order") {
-    const qty = Number((/\b(\d+)\b/.exec(text) ?? [])[1] ?? 1);
-    const product = inferProduct(text);
-    const note = d.contains_private_info ? "contact kept on device" : undefined;
-    orders.push({ product, quantity: Number.isFinite(qty) ? qty : 1, note });
+    orders.push(lineItemFromComment(text, result));
   } else if (d.intent === "question") {
     questionCount += 1;
   } else if (d.intent === "spam") {
@@ -194,20 +227,21 @@ function applyToLists(text: string, result: ClassifyResult) {
   }
 }
 
-function inferProduct(text: string): string {
-  const masked = maskPii(text).masked;
-  const m = /\b(\d+)\s+(?:bottles?|packs?|jars?|sets?)?\s*(?:of\s+)?(.+?)(?:\s+please)?[!.,]?$/i.exec(masked);
-  if (m) return m[2].trim();
-  return "item from comment";
-}
 
 async function onEnd() {
   live = false;
+  statusNotice = pending > 0 ? `Waiting for ${pending} comment(s) to finish before writing the order sheet…` : statusNotice;
+  render();
+  const started = saleId;
+  while (pending > 0 && saleId === started) {
+    await new Promise((resolve) => setTimeout(resolve, 50));
+  }
+  if (saleId !== started) return;
   try {
     const result = await generateOrderSheet({
       provider,
-      originalComments,
-      orders,
+      originalComments: [...originalComments],
+      orders: [...orders],
       questionCount,
       spamCount,
       otherCount,

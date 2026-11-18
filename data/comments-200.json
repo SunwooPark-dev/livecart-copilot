@@ -1,5 +1,5 @@
 {
-  "description": "200 synthetic live-commerce comments for S3 classification scoring. All names, phones, emails, and streets are fictional (555 exchange, example.com, Example St and similar). No real people's data. No copyrighted quotes.",
+  "description": "200 synthetic live-commerce comments for S3 classification scoring. All names, phones, emails, and streets are fictional (555 exchange, example.com, Example St and similar). No real people's data. No copyrighted quotes. PII rows include an independent `secrets` list for leak tests.",
   "label_fields": [
     "intent",
     "is_easy",
@@ -7,13 +7,6 @@
     "expected_route",
     "risk"
   ],
-  "counts": {
-    "('order', False, 'local')": 80,
-    "('question', False, 'local')": 40,
-    "('spam', False, 'local')": 30,
-    "('order', True, 'local')": 30,
-    "('other', False, 'cloud')": 20
-  },
   "comments": [
     {
       "id": 1,
@@ -1667,14 +1660,19 @@
     },
     {
       "id": 151,
-      "text": "Casey Example, 555-0100-1000, send 1 sesame oil to 10 Example St",
+      "text": "Casey Example, 555-010-1000, send 1 sesame oil to 10 Example St",
       "labels": {
         "intent": "order",
         "is_easy": true,
         "contains_private_info": true,
         "expected_route": "local",
         "risk": "high"
-      }
+      },
+      "secrets": [
+        "Casey Example",
+        "555-010-1000",
+        "10 Example St"
+      ]
     },
     {
       "id": 152,
@@ -1685,18 +1683,26 @@
         "contains_private_info": true,
         "expected_route": "local",
         "risk": "high"
-      }
+      },
+      "secrets": [
+        "Riley Sample",
+        "riley.sample@example.com"
+      ]
     },
     {
       "id": 153,
-      "text": "Please ship 3 wool socks to 12 Fictional Rd. Call 555-0102-1002.",
+      "text": "Please ship 3 wool socks to 12 Fictional Rd. Call 555-012-1002.",
       "labels": {
         "intent": "order",
         "is_easy": true,
         "contains_private_info": true,
         "expected_route": "local",
         "risk": "high"
-      }
+      },
+      "secrets": [
+        "12 Fictional Rd",
+        "555-012-1002"
+      ]
     },
     {
       "id": 154,
@@ -1707,7 +1713,11 @@
         "contains_private_info": true,
         "expected_route": "local",
         "risk": "high"
-      }
+      },
+      "secrets": [
+        "Morgan Demo",
+        "morgan.demo@example.com"
+      ]
     },
     {
       "id": 155,
@@ -1718,18 +1728,27 @@
         "contains_private_info": true,
         "expected_route": "local",
         "risk": "high"
-      }
+      },
+      "secrets": [
+        "14 Demo Blvd",
+        "Avery Placeholder"
+      ]
     },
     {
       "id": 156,
-      "text": "Quinn Fictional, 555-0105-1005, send 2 spice rub to 15 Testbuyer Way",
+      "text": "Quinn Fictional, 555-015-1005, send 2 spice rub to 15 Testbuyer Way",
       "labels": {
         "intent": "order",
         "is_easy": true,
         "contains_private_info": true,
         "expected_route": "local",
         "risk": "high"
-      }
+      },
+      "secrets": [
+        "Quinn Fictional",
+        "555-015-1005",
+        "15 Testbuyer Way"
+      ]
     },
     {
       "id": 157,
@@ -1740,18 +1759,26 @@
         "contains_private_info": true,
         "expected_route": "local",
         "risk": "high"
-      }
+      },
+      "secrets": [
+        "Reese Notreal",
+        "reese.notreal@example.com"
+      ]
     },
     {
       "id": 158,
-      "text": "Please ship 4 herbal tea to 17 Sample Ave. Call 555-0107-1007.",
+      "text": "Please ship 4 herbal tea to 17 Sample Ave. Call 555-017-1007.",
       "labels": {
         "intent": "order",
         "is_easy": true,
         "contains_private_info": true,
         "expected_route": "local",
         "risk": "high"
-      }
+      },
+      "secrets": [
+        "17 Sample Ave",
+        "555-017-1007"
+      ]
     },
     {
       "id": 159,
@@ -1762,7 +1789,11 @@
         "contains_private_info": true,
         "expected_route": "local",
         "risk": "high"
-      }
+      },
+      "secrets": [
+        "Cameron Stubson",
+        "cameron.stubson@example.com"
+      ]
     },
     {
       "id": 160,
@@ -1773,18 +1804,27 @@
         "contains_private_info": true,
         "expected_route": "local",
         "risk": "high"
-      }
+      },
+      "secrets": [
+        "19 Placeholder Ln",
+        "Taylor Fixture"
+      ]
     },
     {
       "id": 161,
-      "text": "Casey Example, 555-0110-1010, send 3 maple syrup to 20 Demo Blvd",
+      "text": "Casey Example, 555-020-1010, send 3 maple syrup to 20 Demo Blvd",
       "labels": {
         "intent": "order",
         "is_easy": true,
         "contains_private_info": true,
         "expected_route": "local",
         "risk": "high"
-      }
+      },
+      "secrets": [
+        "Casey Example",
+        "555-020-1010",
+        "20 Demo Blvd"
+      ]
     },
     {
       "id": 162,
@@ -1795,18 +1835,26 @@
         "contains_private_info": true,
         "expected_route": "local",
         "risk": "high"
-      }
+      },
+      "secrets": [
+        "Riley Sample",
+        "riley.sample@example.com"
+      ]
     },
     {
       "id": 163,
-      "text": "Please ship 1 clay planter to 22 Example St. Call 555-0112-1012.",
+      "text": "Please ship 1 clay planter to 22 Example St. Call 555-022-1012.",
       "labels": {
         "intent": "order",
         "is_easy": true,
         "contains_private_info": true,
         "expected_route": "local",
         "risk": "high"
-      }
+      },
+      "secrets": [
+        "22 Example St",
+        "555-022-1012"
+      ]
     },
     {
       "id": 164,
@@ -1817,7 +1865,11 @@
         "contains_private_info": true,
         "expected_route": "local",
         "risk": "high"
-      }
+      },
+      "secrets": [
+        "Morgan Demo",
+        "morgan.demo@example.com"
+      ]
     },
     {
       "id": 165,
@@ -1828,18 +1880,27 @@
         "contains_private_info": true,
         "expected_route": "local",
         "risk": "high"
-      }
+      },
+      "secrets": [
+        "24 Fictional Rd",
+        "Avery Placeholder"
+      ]
     },
     {
       "id": 166,
-      "text": "Quinn Fictional, 555-0115-1015, send 4 olive tin to 25 Placeholder Ln",
+      "text": "Quinn Fictional, 555-025-1015, send 4 olive tin to 25 Placeholder Ln",
       "labels": {
         "intent": "order",
         "is_easy": true,
         "contains_private_info": true,
         "expected_route": "local",
         "risk": "high"
-      }
+      },
+      "secrets": [
+        "Quinn Fictional",
+        "555-025-1015",
+        "25 Placeholder Ln"
+      ]
     },
     {
       "id": 167,
@@ -1850,18 +1911,26 @@
         "contains_private_info": true,
         "expected_route": "local",
         "risk": "high"
-      }
+      },
+      "secrets": [
+        "Reese Notreal",
+        "reese.notreal@example.com"
+      ]
     },
     {
       "id": 168,
-      "text": "Please ship 2 ceramic mug to 27 Testbuyer Way. Call 555-0117-1017.",
+      "text": "Please ship 2 ceramic mug to 27 Testbuyer Way. Call 555-027-1017.",
       "labels": {
         "intent": "order",
         "is_easy": true,
         "contains_private_info": true,
         "expected_route": "local",
         "risk": "high"
-      }
+      },
+      "secrets": [
+        "27 Testbuyer Way",
+        "555-027-1017"
+      ]
     },
     {
       "id": 169,
@@ -1872,7 +1941,11 @@
         "contains_private_info": true,
         "expected_route": "local",
         "risk": "high"
-      }
+      },
+      "secrets": [
+        "Cameron Stubson",
+        "cameron.stubson@example.com"
+      ]
     },
     {
       "id": 170,
@@ -1883,18 +1956,27 @@
         "contains_private_info": true,
         "expected_route": "local",
         "risk": "high"
-      }
+      },
+      "secrets": [
+        "29 Sample Ave",
+        "Taylor Fixture"
+      ]
     },
     {
       "id": 171,
-      "text": "Casey Example, 555-0120-1020, send 1 linen tote to 30 Fictional Rd",
+      "text": "Casey Example, 555-030-1020, send 1 linen tote to 30 Fictional Rd",
       "labels": {
         "intent": "order",
         "is_easy": true,
         "contains_private_info": true,
         "expected_route": "local",
         "risk": "high"
-      }
+      },
+      "secrets": [
+        "Casey Example",
+        "555-030-1020",
+        "30 Fictional Rd"
+      ]
     },
     {
       "id": 172,
@@ -1905,18 +1987,26 @@
         "contains_private_info": true,
         "expected_route": "local",
         "risk": "high"
-      }
+      },
+      "secrets": [
+        "Riley Sample",
+        "riley.sample@example.com"
+      ]
     },
     {
       "id": 173,
-      "text": "Please ship 3 oat crackers to 32 Demo Blvd. Call 555-0122-1022.",
+      "text": "Please ship 3 oat crackers to 32 Demo Blvd. Call 555-032-1022.",
       "labels": {
         "intent": "order",
         "is_easy": true,
         "contains_private_info": true,
         "expected_route": "local",
         "risk": "high"
-      }
+      },
+      "secrets": [
+        "32 Demo Blvd",
+        "555-032-1022"
+      ]
     },
     {
       "id": 174,
@@ -1927,7 +2017,11 @@
         "contains_private_info": true,
         "expected_route": "local",
         "risk": "high"
-      }
+      },
+      "secrets": [
+        "Morgan Demo",
+        "morgan.demo@example.com"
+      ]
     },
     {
       "id": 175,
@@ -1938,18 +2032,27 @@
         "contains_private_info": true,
         "expected_route": "local",
         "risk": "high"
-      }
+      },
+      "secrets": [
+        "34 Example St",
+        "Avery Placeholder"
+      ]
     },
     {
       "id": 176,
-      "text": "Quinn Fictional, 555-0125-1025, send 2 cotton apron to 35 Sample Ave",
+      "text": "Quinn Fictional, 555-035-1025, send 2 cotton apron to 35 Sample Ave",
       "labels": {
         "intent": "order",
         "is_easy": true,
         "contains_private_info": true,
         "expected_route": "local",
         "risk": "high"
-      }
+      },
+      "secrets": [
+        "Quinn Fictional",
+        "555-035-1025",
+        "35 Sample Ave"
+      ]
     },
     {
       "id": 177,
@@ -1960,18 +2063,26 @@
         "contains_private_info": true,
         "expected_route": "local",
         "risk": "high"
-      }
+      },
+      "secrets": [
+        "Reese Notreal",
+        "reese.notreal@example.com"
+      ]
     },
     {
       "id": 178,
-      "text": "Please ship 4 chili crisp to 37 Placeholder Ln. Call 555-0127-1027.",
+      "text": "Please ship 4 chili crisp to 37 Placeholder Ln. Call 555-037-1027.",
       "labels": {
         "intent": "order",
         "is_easy": true,
         "contains_private_info": true,
         "expected_route": "local",
         "risk": "high"
-      }
+      },
+      "secrets": [
+        "37 Placeholder Ln",
+        "555-037-1027"
+      ]
     },
     {
       "id": 179,
@@ -1982,7 +2093,11 @@
         "contains_private_info": true,
         "expected_route": "local",
         "risk": "high"
-      }
+      },
+      "secrets": [
+        "Cameron Stubson",
+        "cameron.stubson@example.com"
+      ]
     },
     {
       "id": 180,
@@ -1993,7 +2108,11 @@
         "contains_private_info": true,
         "expected_route": "local",
         "risk": "high"
-      }
+      },
+      "secrets": [
+        "39 Testbuyer Way",
+        "Taylor Fixture"
+      ]
     },
     {
       "id": 181,

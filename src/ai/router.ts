@@ -5,7 +5,7 @@ import type {
   RouterProvider,
 } from "../types";
 import { applyRoutingOverride, manualHoldDecision } from "./decide";
-import { assertNoRawSecrets, maskPii } from "./masker";
+import { assertNoRawSecrets, maskPii, type MaskResult } from "./masker";
 import { classifyUserPrompt } from "./prompts";
 import { parseDecision } from "./schema";
 
@@ -38,10 +38,10 @@ export async function classifyComment(
 
   if (canUseNano) {
     try {
-      return await classifyWithNano(commentText, mask.masked, opts.provider);
+      return await classifyWithNano(commentText, mask, opts.provider);
     } catch (error) {
       const notice = `On-device classifier unavailable (${describeError(error)}). Falling back to masked cloud classify.`;
-      return classifyWithMaskedCloud(commentText, mask.masked, opts.provider, notice);
+      return classifyWithMaskedCloud(commentText, mask, opts.provider, notice);
     }
   }
 
@@ -51,24 +51,24 @@ export async function classifyComment(
       : opts.nanoAvailability === "downloadable"
         ? "On-device model is not downloaded yet. Classifying masked text in the cloud."
         : "On-device model is not available on this device. Classifying masked text in the cloud.";
-  return classifyWithMaskedCloud(commentText, mask.masked, opts.provider, notice);
+  return classifyWithMaskedCloud(commentText, mask, opts.provider, notice);
 }
 
 async function classifyWithNano(
   original: string,
-  masked: string,
+  mask: MaskResult,
   provider: RouterProvider,
 ): Promise<ClassifyResult> {
   const { decision, parseFailed } = await generateDecision(
     () => provider.classifyOnDevice(classifyUserPrompt(original)),
   );
-  const applied = parseFailed ? manualHoldDecision() : applyRoutingOverride(decision);
+  const applied = finalizeDecision(decision, parseFailed, mask);
   return {
     decision: applied,
     inferenceSource: "ON_DEVICE",
     usedFallback: false,
     cloudPrompt: null,
-    maskedText: masked,
+    maskedText: mask.masked,
     parseFailed,
     notice: parseFailed
       ? "On-device JSON could not be parsed. Held locally; raw text was not sent to the cloud."
@@ -78,26 +78,23 @@ async function classifyWithNano(
 
 async function classifyWithMaskedCloud(
   original: string,
-  masked: string,
+  mask: MaskResult,
   provider: RouterProvider,
   notice: string,
 ): Promise<ClassifyResult> {
-  const cloudPrompt = classifyUserPrompt(masked);
+  const cloudPrompt = classifyUserPrompt(mask.masked);
   assertNoRawSecrets(original, cloudPrompt);
 
   const { decision, parseFailed, source } = await generateDecision(
     () => provider.classifyInCloud(cloudPrompt),
   );
-  const applied = parseFailed ? manualHoldDecision() : applyRoutingOverride(decision);
-  if (applied.contains_private_info || applied.risk === "high") {
-    // Cloud already ran on masked text only; keep the final route local.
-  }
+  const applied = finalizeDecision(decision, parseFailed, mask);
   return {
     decision: applied,
     inferenceSource: source,
     usedFallback: true,
     cloudPrompt,
-    maskedText: masked,
+    maskedText: mask.masked,
     parseFailed,
     notice: parseFailed
       ? `${notice} Cloud JSON could not be parsed. Held locally.`
@@ -142,6 +139,23 @@ export function normalizeInferenceSource(value: string | undefined | null): Infe
   if (normalized === "ON_DEVICE") return "ON_DEVICE";
   if (normalized === "IN_CLOUD") return "IN_CLOUD";
   return "NONE";
+}
+
+function finalizeDecision(
+  decision: ReturnType<typeof parseDecision>,
+  parseFailed: boolean,
+  mask: MaskResult,
+) {
+  if (parseFailed) {
+    const hold = manualHoldDecision();
+    return mask.containsPrivateInfo
+      ? { ...hold, contains_private_info: true, risk: "high" as const }
+      : hold;
+  }
+  const withLocalPii = mask.containsPrivateInfo
+    ? { ...decision, contains_private_info: true }
+    : decision;
+  return applyRoutingOverride(withLocalPii);
 }
 
 function describeError(error: unknown): string {

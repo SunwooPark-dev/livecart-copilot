@@ -64,4 +64,36 @@ describe("maskPii", () => {
     expect(leaksRawSecrets(original, original)).toBe(true);
     expect(leaksRawSecrets(original, maskPii(original).masked)).toBe(false);
   });
+
+  it("masks a name-only order without other contact details", () => {
+    const text = "Jane Doe, send 3 mugs please";
+    const result = maskPii(text);
+    expect(result.containsPrivateInfo).toBe(true);
+    expect(result.masked).not.toContain("Jane Doe");
+    expect(result.secrets).toEqual(expect.arrayContaining(["Jane Doe"]));
+  });
+
+  it("masks an unformatted 10-digit phone number", () => {
+    const text = "Call 5551234567 when it ships";
+    const result = maskPii(text);
+    expect(result.containsPrivateInfo).toBe(true);
+    expect(result.masked).not.toContain("5551234567");
+    expect(result.masked).toContain("[PHONE]");
+  });
+
+  it("masks a 3-4-4 phone grouping", () => {
+    const text = "Reach me at 555-0100-1000 please";
+    const result = maskPii(text);
+    expect(result.containsPrivateInfo).toBe(true);
+    expect(result.masked).not.toContain("555-0100-1000");
+  });
+
+  it("redacts the union of overlapping name and email matches", () => {
+    const text = "My name is Jane Doe@example.com";
+    const result = maskPii(text);
+    expect(result.containsPrivateInfo).toBe(true);
+    expect(result.masked).not.toContain("Jane");
+    expect(result.masked).not.toContain("Doe@example.com");
+    expect(leaksRawSecrets(text, result.masked)).toBe(false);
+  });
 });

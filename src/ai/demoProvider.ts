@@ -40,8 +40,12 @@ export function heuristicDecision(prompt: string): Decision {
     tokens.containsPrivateInfo ||
     /\b\[(EMAIL|PHONE|ADDRESS|NAME)\]\b/.test(body);
 
+  const isHard = /\b(summary|thank-you email|write a full|after the stream|all \d+ buyers|order sheet|recap|fulfillment plan)\b/i.test(lower);
+
   let intent: Decision["intent"] = "other";
-  if (/\b(free followers|bit\.ly|click here|subscribe now|limited offer)\b/i.test(body)) {
+  if (isHard) {
+    intent = "other";
+  } else if (/\b(free followers|bit\.ly|click here|subscribe now|limited offer)\b/i.test(body)) {
     intent = "spam";
   } else if (/\?/.test(body) || /\b(is this|does it|can i|how many|what size|gluten)\b/i.test(lower)) {
     intent = "question";
@@ -49,7 +53,6 @@ export function heuristicDecision(prompt: string): Decision {
     intent = "order";
   }
 
-  const isHard = /\b(summary|thank-you email|write a full|after the stream|all \d+ buyers)\b/i.test(lower);
   const is_easy = !isHard && intent !== "other";
   const contains_private_info = hasToken;
   const risk: Decision["risk"] = contains_private_info ? "high" : isHard ? "low" : "low";

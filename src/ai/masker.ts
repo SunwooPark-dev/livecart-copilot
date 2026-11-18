@@ -20,7 +20,7 @@ const EMAIL_RE = /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi;
 // US-style numbers, including the fictional 555 exchange. Requires a 3-3-4
 // grouping so short quantity numbers are not treated as phone numbers.
 const PHONE_RE =
-  /(?:\+1[\s.-]?)?(?:\(?\d{3}\)?[\s.-])\d{3}[\s.-]?\d{4}\b/g;
+  /(?:\+1[\s.-]?)?(?:(?:\(?\d{3}\)?[\s.-])\d{3}[\s.-]?\d{4}|\d{3}[-.\s]\d{4}[-.\s]\d{4}|\d{10})\b/g;
 
 const STREET_RE =
   /\b\d{1,5}\s+[A-Z][A-Za-z0-9.'-]+(?:\s+[A-Z][A-Za-z0-9.'-]+){0,3}\s+(?:Street|St|Avenue|Ave|Road|Rd|Boulevard|Blvd|Lane|Ln|Drive|Dr|Way|Court|Ct|Place|Pl)\.?\b/g;
@@ -69,14 +69,11 @@ export function maskPii(text: string): MaskResult {
   collect(text, STREET_RE, "address", matches);
   collectNamedIntros(text, matches);
 
-  const structural = matches.some((m) => m.kind !== "name");
-  if (structural) {
-    collectAdjacentNames(text, matches);
-  }
+  collectAdjacentNames(text, matches);
 
-  const merged = mergeOverlaps(matches);
+  const secrets = uniqueSecrets(matches);
+  const merged = mergeOverlaps(text, matches);
   const masked = applyMasks(text, merged);
-  const secrets = uniqueSecrets(merged);
   return {
     masked,
     containsPrivateInfo: merged.length > 0,
@@ -132,16 +129,21 @@ function collectAdjacentNames(text: string, out: PiiMatch[]): void {
     if (out.some((existing) => overlaps(existing, m!.index, m!.index + raw.length))) {
       continue;
     }
-    // Keep a name only if it sits near already-detected PII (same clause).
+    const start = m.index;
+    const end = start + raw.length;
+    const before = text.slice(Math.max(0, start - 6), start).toLowerCase();
+    const atStart = start === 0 || /^[\s,([]*$/.test(text.slice(0, start));
+    const afterComma = /,$/.test(text.slice(0, start).trimEnd()) || text[end] === ",";
+    const forName = /\bfor\s+$/i.test(before) || /\bfor\s+$/i.test(text.slice(Math.max(0, start - 4), start));
     const near = out.some((existing) => {
       const gap =
-        existing.end <= m!.index
-          ? m!.index - existing.end
-          : existing.start - (m!.index + raw.length);
+        existing.end <= start
+          ? start - existing.end
+          : existing.start - end;
       return gap >= 0 && gap <= 40;
     });
-    if (near) {
-      out.push({ kind: "name", raw, start: m.index, end: m.index + raw.length });
+    if (near || atStart || afterComma || forName) {
+      out.push({ kind: "name", raw, start, end });
     }
   }
 }
@@ -150,18 +152,20 @@ function overlaps(a: { start: number; end: number }, start: number, end: number)
   return a.start < end && start < a.end;
 }
 
-function mergeOverlaps(matches: PiiMatch[]): PiiMatch[] {
+function mergeOverlaps(text: string, matches: PiiMatch[]): PiiMatch[] {
   const sorted = [...matches].sort((a, b) => a.start - b.start || b.end - a.end);
   const out: PiiMatch[] = [];
+  const rank: Record<PiiKind, number> = { email: 0, phone: 1, address: 2, name: 3 };
   for (const m of sorted) {
     const last = out[out.length - 1];
     if (last && overlaps(last, m.start, m.end)) {
-      if (m.end - m.start > last.end - last.start) {
-        out[out.length - 1] = m;
-      }
+      last.start = Math.min(last.start, m.start);
+      last.end = Math.max(last.end, m.end);
+      last.raw = text.slice(last.start, last.end);
+      if (rank[m.kind] < rank[last.kind]) last.kind = m.kind;
       continue;
     }
-    out.push(m);
+    out.push({ ...m });
   }
   return out;
 }
