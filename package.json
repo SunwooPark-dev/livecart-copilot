@@ -1,0 +1,22 @@
+{
+  "name": "livecart-copilot",
+  "private": true,
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "description": "LiveCart Copilot — hybrid on-device + cloud copilot for solo live-commerce sellers. Built for #BuildHybridAI.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "firebase": "^13.4.0"
+  },
+  "devDependencies": {
+    "typescript": "~5.7.2",
+    "vite": "^6.3.1",
+    "vitest": "^3.2.4"
+  }
+}

@@ -1,0 +1,2219 @@
+{
+  "description": "200 synthetic live-commerce comments for S3 classification scoring. All names, phones, emails, and streets are fictional (555 exchange, example.com, Example St and similar). No real people's data. No copyrighted quotes.",
+  "label_fields": [
+    "intent",
+    "is_easy",
+    "contains_private_info",
+    "expected_route",
+    "risk"
+  ],
+  "counts": {
+    "('order', False, 'local')": 80,
+    "('question', False, 'local')": 40,
+    "('spam', False, 'local')": 30,
+    "('order', True, 'local')": 30,
+    "('other', False, 'cloud')": 20
+  },
+  "comments": [
+    {
+      "id": 1,
+      "text": "1 bottles of the sesame oil please",
+      "labels": {
+        "intent": "order",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 2,
+      "text": "I'll take 2 ceramic mug please!",
+      "labels": {
+        "intent": "order",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 3,
+      "text": "Want 3 of the wool socks, thanks",
+      "labels": {
+        "intent": "order",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 4,
+      "text": "+4 beeswax candle please",
+      "labels": {
+        "intent": "order",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 5,
+      "text": "Order 5 linen tote for later when you can",
+      "labels": {
+        "intent": "order",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 6,
+      "text": "1 bottles of the spice rub please",
+      "labels": {
+        "intent": "order",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 7,
+      "text": "I'll take 2 oat crackers please!",
+      "labels": {
+        "intent": "order",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 8,
+      "text": "Want 3 of the herbal tea, thanks",
+      "labels": {
+        "intent": "order",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 9,
+      "text": "+4 soy candle please",
+      "labels": {
+        "intent": "order",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 10,
+      "text": "Order 5 cotton apron for later when you can",
+      "labels": {
+        "intent": "order",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 11,
+      "text": "1 bottles of the maple syrup please",
+      "labels": {
+        "intent": "order",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 12,
+      "text": "I'll take 2 chili crisp please!",
+      "labels": {
+        "intent": "order",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 13,
+      "text": "Want 3 of the clay planter, thanks",
+      "labels": {
+        "intent": "order",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 14,
+      "text": "+4 wool beanie please",
+      "labels": {
+        "intent": "order",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 15,
+      "text": "Order 5 berry jam for later when you can",
+      "labels": {
+        "intent": "order",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 16,
+      "text": "1 bottles of the olive tin please",
+      "labels": {
+        "intent": "order",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 17,
+      "text": "I'll take 2 sesame oil please!",
+      "labels": {
+        "intent": "order",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 18,
+      "text": "Want 3 of the ceramic mug, thanks",
+      "labels": {
+        "intent": "order",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 19,
+      "text": "+4 wool socks please",
+      "labels": {
+        "intent": "order",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 20,
+      "text": "Order 5 beeswax candle for later when you can",
+      "labels": {
+        "intent": "order",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 21,
+      "text": "1 bottles of the linen tote please",
+      "labels": {
+        "intent": "order",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 22,
+      "text": "I'll take 2 spice rub please!",
+      "labels": {
+        "intent": "order",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 23,
+      "text": "Want 3 of the oat crackers, thanks",
+      "labels": {
+        "intent": "order",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 24,
+      "text": "+4 herbal tea please",
+      "labels": {
+        "intent": "order",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 25,
+      "text": "Order 5 soy candle for later when you can",
+      "labels": {
+        "intent": "order",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 26,
+      "text": "1 bottles of the cotton apron please",
+      "labels": {
+        "intent": "order",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 27,
+      "text": "I'll take 2 maple syrup please!",
+      "labels": {
+        "intent": "order",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 28,
+      "text": "Want 3 of the chili crisp, thanks",
+      "labels": {
+        "intent": "order",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 29,
+      "text": "+4 clay planter please",
+      "labels": {
+        "intent": "order",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 30,
+      "text": "Order 5 wool beanie for later when you can",
+      "labels": {
+        "intent": "order",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 31,
+      "text": "1 bottles of the berry jam please",
+      "labels": {
+        "intent": "order",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 32,
+      "text": "I'll take 2 olive tin please!",
+      "labels": {
+        "intent": "order",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 33,
+      "text": "Want 3 of the sesame oil, thanks",
+      "labels": {
+        "intent": "order",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 34,
+      "text": "+4 ceramic mug please",
+      "labels": {
+        "intent": "order",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 35,
+      "text": "Order 5 wool socks for later when you can",
+      "labels": {
+        "intent": "order",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 36,
+      "text": "1 bottles of the beeswax candle please",
+      "labels": {
+        "intent": "order",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 37,
+      "text": "I'll take 2 linen tote please!",
+      "labels": {
+        "intent": "order",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 38,
+      "text": "Want 3 of the spice rub, thanks",
+      "labels": {
+        "intent": "order",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 39,
+      "text": "+4 oat crackers please",
+      "labels": {
+        "intent": "order",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 40,
+      "text": "Order 5 herbal tea for later when you can",
+      "labels": {
+        "intent": "order",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 41,
+      "text": "1 bottles of the soy candle please",
+      "labels": {
+        "intent": "order",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 42,
+      "text": "I'll take 2 cotton apron please!",
+      "labels": {
+        "intent": "order",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 43,
+      "text": "Want 3 of the maple syrup, thanks",
+      "labels": {
+        "intent": "order",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 44,
+      "text": "+4 chili crisp please",
+      "labels": {
+        "intent": "order",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 45,
+      "text": "Order 5 clay planter for later when you can",
+      "labels": {
+        "intent": "order",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 46,
+      "text": "1 bottles of the wool beanie please",
+      "labels": {
+        "intent": "order",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 47,
+      "text": "I'll take 2 berry jam please!",
+      "labels": {
+        "intent": "order",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 48,
+      "text": "Want 3 of the olive tin, thanks",
+      "labels": {
+        "intent": "order",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 49,
+      "text": "+4 sesame oil please",
+      "labels": {
+        "intent": "order",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 50,
+      "text": "Order 5 ceramic mug for later when you can",
+      "labels": {
+        "intent": "order",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 51,
+      "text": "1 bottles of the wool socks please",
+      "labels": {
+        "intent": "order",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 52,
+      "text": "I'll take 2 beeswax candle please!",
+      "labels": {
+        "intent": "order",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 53,
+      "text": "Want 3 of the linen tote, thanks",
+      "labels": {
+        "intent": "order",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 54,
+      "text": "+4 spice rub please",
+      "labels": {
+        "intent": "order",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 55,
+      "text": "Order 5 oat crackers for later when you can",
+      "labels": {
+        "intent": "order",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 56,
+      "text": "1 bottles of the herbal tea please",
+      "labels": {
+        "intent": "order",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 57,
+      "text": "I'll take 2 soy candle please!",
+      "labels": {
+        "intent": "order",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 58,
+      "text": "Want 3 of the cotton apron, thanks",
+      "labels": {
+        "intent": "order",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 59,
+      "text": "+4 maple syrup please",
+      "labels": {
+        "intent": "order",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 60,
+      "text": "Order 5 chili crisp for later when you can",
+      "labels": {
+        "intent": "order",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 61,
+      "text": "1 bottles of the clay planter please",
+      "labels": {
+        "intent": "order",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 62,
+      "text": "I'll take 2 wool beanie please!",
+      "labels": {
+        "intent": "order",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 63,
+      "text": "Want 3 of the berry jam, thanks",
+      "labels": {
+        "intent": "order",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 64,
+      "text": "+4 olive tin please",
+      "labels": {
+        "intent": "order",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 65,
+      "text": "Order 5 sesame oil for later when you can",
+      "labels": {
+        "intent": "order",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 66,
+      "text": "1 bottles of the ceramic mug please",
+      "labels": {
+        "intent": "order",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 67,
+      "text": "I'll take 2 wool socks please!",
+      "labels": {
+        "intent": "order",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 68,
+      "text": "Want 3 of the beeswax candle, thanks",
+      "labels": {
+        "intent": "order",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 69,
+      "text": "+4 linen tote please",
+      "labels": {
+        "intent": "order",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 70,
+      "text": "Order 5 spice rub for later when you can",
+      "labels": {
+        "intent": "order",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 71,
+      "text": "1 bottles of the oat crackers please",
+      "labels": {
+        "intent": "order",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 72,
+      "text": "I'll take 2 herbal tea please!",
+      "labels": {
+        "intent": "order",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 73,
+      "text": "Want 3 of the soy candle, thanks",
+      "labels": {
+        "intent": "order",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 74,
+      "text": "+4 cotton apron please",
+      "labels": {
+        "intent": "order",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 75,
+      "text": "Order 5 maple syrup for later when you can",
+      "labels": {
+        "intent": "order",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 76,
+      "text": "1 bottles of the chili crisp please",
+      "labels": {
+        "intent": "order",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 77,
+      "text": "I'll take 2 clay planter please!",
+      "labels": {
+        "intent": "order",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 78,
+      "text": "Want 3 of the wool beanie, thanks",
+      "labels": {
+        "intent": "order",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 79,
+      "text": "+4 berry jam please",
+      "labels": {
+        "intent": "order",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 80,
+      "text": "Order 5 olive tin for later when you can",
+      "labels": {
+        "intent": "order",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 81,
+      "text": "Is this gluten free?",
+      "labels": {
+        "intent": "question",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 82,
+      "text": "Does the ceramic mug ship this week?",
+      "labels": {
+        "intent": "question",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 83,
+      "text": "What size is the wool socks?",
+      "labels": {
+        "intent": "question",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 84,
+      "text": "Can I mix flavors in one order?",
+      "labels": {
+        "intent": "question",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 85,
+      "text": "How long does the linen tote last once opened?",
+      "labels": {
+        "intent": "question",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 86,
+      "text": "Is the spice rub unscented?",
+      "labels": {
+        "intent": "question",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 87,
+      "text": "Do you offer a gift box?",
+      "labels": {
+        "intent": "question",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 88,
+      "text": "Can you hold one herbal tea until the next drop?",
+      "labels": {
+        "intent": "question",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 89,
+      "text": "Is this okay for a beginner?",
+      "labels": {
+        "intent": "question",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 90,
+      "text": "What's the difference between the two sizes?",
+      "labels": {
+        "intent": "question",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 91,
+      "text": "Is this gluten free?",
+      "labels": {
+        "intent": "question",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 92,
+      "text": "Does the chili crisp ship this week?",
+      "labels": {
+        "intent": "question",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 93,
+      "text": "What size is the clay planter?",
+      "labels": {
+        "intent": "question",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 94,
+      "text": "Can I mix flavors in one order?",
+      "labels": {
+        "intent": "question",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 95,
+      "text": "How long does the berry jam last once opened?",
+      "labels": {
+        "intent": "question",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 96,
+      "text": "Is the olive tin unscented?",
+      "labels": {
+        "intent": "question",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 97,
+      "text": "Do you offer a gift box?",
+      "labels": {
+        "intent": "question",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 98,
+      "text": "Can you hold one ceramic mug until the next drop?",
+      "labels": {
+        "intent": "question",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 99,
+      "text": "Is this okay for a beginner?",
+      "labels": {
+        "intent": "question",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 100,
+      "text": "What's the difference between the two sizes?",
+      "labels": {
+        "intent": "question",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 101,
+      "text": "Is this gluten free?",
+      "labels": {
+        "intent": "question",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 102,
+      "text": "Does the spice rub ship this week?",
+      "labels": {
+        "intent": "question",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 103,
+      "text": "What size is the oat crackers?",
+      "labels": {
+        "intent": "question",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 104,
+      "text": "Can I mix flavors in one order?",
+      "labels": {
+        "intent": "question",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 105,
+      "text": "How long does the soy candle last once opened?",
+      "labels": {
+        "intent": "question",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 106,
+      "text": "Is the cotton apron unscented?",
+      "labels": {
+        "intent": "question",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 107,
+      "text": "Do you offer a gift box?",
+      "labels": {
+        "intent": "question",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 108,
+      "text": "Can you hold one chili crisp until the next drop?",
+      "labels": {
+        "intent": "question",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 109,
+      "text": "Is this okay for a beginner?",
+      "labels": {
+        "intent": "question",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 110,
+      "text": "What's the difference between the two sizes?",
+      "labels": {
+        "intent": "question",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 111,
+      "text": "Is this gluten free?",
+      "labels": {
+        "intent": "question",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 112,
+      "text": "Does the olive tin ship this week?",
+      "labels": {
+        "intent": "question",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 113,
+      "text": "What size is the sesame oil?",
+      "labels": {
+        "intent": "question",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 114,
+      "text": "Can I mix flavors in one order?",
+      "labels": {
+        "intent": "question",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 115,
+      "text": "How long does the wool socks last once opened?",
+      "labels": {
+        "intent": "question",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 116,
+      "text": "Is the beeswax candle unscented?",
+      "labels": {
+        "intent": "question",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 117,
+      "text": "Do you offer a gift box?",
+      "labels": {
+        "intent": "question",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 118,
+      "text": "Can you hold one spice rub until the next drop?",
+      "labels": {
+        "intent": "question",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 119,
+      "text": "Is this okay for a beginner?",
+      "labels": {
+        "intent": "question",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 120,
+      "text": "What's the difference between the two sizes?",
+      "labels": {
+        "intent": "question",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 121,
+      "text": "FREE FOLLOWERS click bit.ly/xyz",
+      "labels": {
+        "intent": "spam",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 122,
+      "text": "Click this limited offer to grow your shop",
+      "labels": {
+        "intent": "spam",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 123,
+      "text": "Subscribe now for mystery bonuses",
+      "labels": {
+        "intent": "spam",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 124,
+      "text": "Make money fast with this follow train",
+      "labels": {
+        "intent": "spam",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 125,
+      "text": "bit.ly/promo-not-real click here today",
+      "labels": {
+        "intent": "spam",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 126,
+      "text": "Free giveaway, just share and tag five people",
+      "labels": {
+        "intent": "spam",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 127,
+      "text": "Buy followers cheap, limited offer",
+      "labels": {
+        "intent": "spam",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 128,
+      "text": "Visit this promo link for a secret coupon",
+      "labels": {
+        "intent": "spam",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 129,
+      "text": "Spam drop: follow back for a prize",
+      "labels": {
+        "intent": "spam",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 130,
+      "text": "Click here to claim a fake discount code",
+      "labels": {
+        "intent": "spam",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 131,
+      "text": "FREE FOLLOWERS click bit.ly/xyz #10",
+      "labels": {
+        "intent": "spam",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 132,
+      "text": "Click this limited offer to grow your shop #11",
+      "labels": {
+        "intent": "spam",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 133,
+      "text": "Subscribe now for mystery bonuses #12",
+      "labels": {
+        "intent": "spam",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 134,
+      "text": "Make money fast with this follow train #13",
+      "labels": {
+        "intent": "spam",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 135,
+      "text": "bit.ly/promo-not-real click here today #14",
+      "labels": {
+        "intent": "spam",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 136,
+      "text": "Free giveaway, just share and tag five people #15",
+      "labels": {
+        "intent": "spam",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 137,
+      "text": "Buy followers cheap, limited offer #16",
+      "labels": {
+        "intent": "spam",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 138,
+      "text": "Visit this promo link for a secret coupon #17",
+      "labels": {
+        "intent": "spam",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 139,
+      "text": "Spam drop: follow back for a prize #18",
+      "labels": {
+        "intent": "spam",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 140,
+      "text": "Click here to claim a fake discount code #19",
+      "labels": {
+        "intent": "spam",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 141,
+      "text": "FREE FOLLOWERS click bit.ly/xyz #20",
+      "labels": {
+        "intent": "spam",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 142,
+      "text": "Click this limited offer to grow your shop #21",
+      "labels": {
+        "intent": "spam",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 143,
+      "text": "Subscribe now for mystery bonuses #22",
+      "labels": {
+        "intent": "spam",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 144,
+      "text": "Make money fast with this follow train #23",
+      "labels": {
+        "intent": "spam",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 145,
+      "text": "bit.ly/promo-not-real click here today #24",
+      "labels": {
+        "intent": "spam",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 146,
+      "text": "Free giveaway, just share and tag five people #25",
+      "labels": {
+        "intent": "spam",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 147,
+      "text": "Buy followers cheap, limited offer #26",
+      "labels": {
+        "intent": "spam",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 148,
+      "text": "Visit this promo link for a secret coupon #27",
+      "labels": {
+        "intent": "spam",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 149,
+      "text": "Spam drop: follow back for a prize #28",
+      "labels": {
+        "intent": "spam",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 150,
+      "text": "Click here to claim a fake discount code #29",
+      "labels": {
+        "intent": "spam",
+        "is_easy": true,
+        "contains_private_info": false,
+        "expected_route": "local",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 151,
+      "text": "Casey Example, 555-0100-1000, send 1 sesame oil to 10 Example St",
+      "labels": {
+        "intent": "order",
+        "is_easy": true,
+        "contains_private_info": true,
+        "expected_route": "local",
+        "risk": "high"
+      }
+    },
+    {
+      "id": 152,
+      "text": "My name is Riley Sample, email riley.sample@example.com, I want 2 ceramic mug",
+      "labels": {
+        "intent": "order",
+        "is_easy": true,
+        "contains_private_info": true,
+        "expected_route": "local",
+        "risk": "high"
+      }
+    },
+    {
+      "id": 153,
+      "text": "Please ship 3 wool socks to 12 Fictional Rd. Call 555-0102-1002.",
+      "labels": {
+        "intent": "order",
+        "is_easy": true,
+        "contains_private_info": true,
+        "expected_route": "local",
+        "risk": "high"
+      }
+    },
+    {
+      "id": 154,
+      "text": "Morgan Demo here, morgan.demo@example.com, hold 4 beeswax candle for pickup",
+      "labels": {
+        "intent": "order",
+        "is_easy": true,
+        "contains_private_info": true,
+        "expected_route": "local",
+        "risk": "high"
+      }
+    },
+    {
+      "id": 155,
+      "text": "Send 1 linen tote to 14 Demo Blvd for Avery Placeholder",
+      "labels": {
+        "intent": "order",
+        "is_easy": true,
+        "contains_private_info": true,
+        "expected_route": "local",
+        "risk": "high"
+      }
+    },
+    {
+      "id": 156,
+      "text": "Quinn Fictional, 555-0105-1005, send 2 spice rub to 15 Testbuyer Way",
+      "labels": {
+        "intent": "order",
+        "is_easy": true,
+        "contains_private_info": true,
+        "expected_route": "local",
+        "risk": "high"
+      }
+    },
+    {
+      "id": 157,
+      "text": "My name is Reese Notreal, email reese.notreal@example.com, I want 3 oat crackers",
+      "labels": {
+        "intent": "order",
+        "is_easy": true,
+        "contains_private_info": true,
+        "expected_route": "local",
+        "risk": "high"
+      }
+    },
+    {
+      "id": 158,
+      "text": "Please ship 4 herbal tea to 17 Sample Ave. Call 555-0107-1007.",
+      "labels": {
+        "intent": "order",
+        "is_easy": true,
+        "contains_private_info": true,
+        "expected_route": "local",
+        "risk": "high"
+      }
+    },
+    {
+      "id": 159,
+      "text": "Cameron Stubson here, cameron.stubson@example.com, hold 1 soy candle for pickup",
+      "labels": {
+        "intent": "order",
+        "is_easy": true,
+        "contains_private_info": true,
+        "expected_route": "local",
+        "risk": "high"
+      }
+    },
+    {
+      "id": 160,
+      "text": "Send 2 cotton apron to 19 Placeholder Ln for Taylor Fixture",
+      "labels": {
+        "intent": "order",
+        "is_easy": true,
+        "contains_private_info": true,
+        "expected_route": "local",
+        "risk": "high"
+      }
+    },
+    {
+      "id": 161,
+      "text": "Casey Example, 555-0110-1010, send 3 maple syrup to 20 Demo Blvd",
+      "labels": {
+        "intent": "order",
+        "is_easy": true,
+        "contains_private_info": true,
+        "expected_route": "local",
+        "risk": "high"
+      }
+    },
+    {
+      "id": 162,
+      "text": "My name is Riley Sample, email riley.sample@example.com, I want 4 chili crisp",
+      "labels": {
+        "intent": "order",
+        "is_easy": true,
+        "contains_private_info": true,
+        "expected_route": "local",
+        "risk": "high"
+      }
+    },
+    {
+      "id": 163,
+      "text": "Please ship 1 clay planter to 22 Example St. Call 555-0112-1012.",
+      "labels": {
+        "intent": "order",
+        "is_easy": true,
+        "contains_private_info": true,
+        "expected_route": "local",
+        "risk": "high"
+      }
+    },
+    {
+      "id": 164,
+      "text": "Morgan Demo here, morgan.demo@example.com, hold 2 wool beanie for pickup",
+      "labels": {
+        "intent": "order",
+        "is_easy": true,
+        "contains_private_info": true,
+        "expected_route": "local",
+        "risk": "high"
+      }
+    },
+    {
+      "id": 165,
+      "text": "Send 3 berry jam to 24 Fictional Rd for Avery Placeholder",
+      "labels": {
+        "intent": "order",
+        "is_easy": true,
+        "contains_private_info": true,
+        "expected_route": "local",
+        "risk": "high"
+      }
+    },
+    {
+      "id": 166,
+      "text": "Quinn Fictional, 555-0115-1015, send 4 olive tin to 25 Placeholder Ln",
+      "labels": {
+        "intent": "order",
+        "is_easy": true,
+        "contains_private_info": true,
+        "expected_route": "local",
+        "risk": "high"
+      }
+    },
+    {
+      "id": 167,
+      "text": "My name is Reese Notreal, email reese.notreal@example.com, I want 1 sesame oil",
+      "labels": {
+        "intent": "order",
+        "is_easy": true,
+        "contains_private_info": true,
+        "expected_route": "local",
+        "risk": "high"
+      }
+    },
+    {
+      "id": 168,
+      "text": "Please ship 2 ceramic mug to 27 Testbuyer Way. Call 555-0117-1017.",
+      "labels": {
+        "intent": "order",
+        "is_easy": true,
+        "contains_private_info": true,
+        "expected_route": "local",
+        "risk": "high"
+      }
+    },
+    {
+      "id": 169,
+      "text": "Cameron Stubson here, cameron.stubson@example.com, hold 3 wool socks for pickup",
+      "labels": {
+        "intent": "order",
+        "is_easy": true,
+        "contains_private_info": true,
+        "expected_route": "local",
+        "risk": "high"
+      }
+    },
+    {
+      "id": 170,
+      "text": "Send 4 beeswax candle to 29 Sample Ave for Taylor Fixture",
+      "labels": {
+        "intent": "order",
+        "is_easy": true,
+        "contains_private_info": true,
+        "expected_route": "local",
+        "risk": "high"
+      }
+    },
+    {
+      "id": 171,
+      "text": "Casey Example, 555-0120-1020, send 1 linen tote to 30 Fictional Rd",
+      "labels": {
+        "intent": "order",
+        "is_easy": true,
+        "contains_private_info": true,
+        "expected_route": "local",
+        "risk": "high"
+      }
+    },
+    {
+      "id": 172,
+      "text": "My name is Riley Sample, email riley.sample@example.com, I want 2 spice rub",
+      "labels": {
+        "intent": "order",
+        "is_easy": true,
+        "contains_private_info": true,
+        "expected_route": "local",
+        "risk": "high"
+      }
+    },
+    {
+      "id": 173,
+      "text": "Please ship 3 oat crackers to 32 Demo Blvd. Call 555-0122-1022.",
+      "labels": {
+        "intent": "order",
+        "is_easy": true,
+        "contains_private_info": true,
+        "expected_route": "local",
+        "risk": "high"
+      }
+    },
+    {
+      "id": 174,
+      "text": "Morgan Demo here, morgan.demo@example.com, hold 4 herbal tea for pickup",
+      "labels": {
+        "intent": "order",
+        "is_easy": true,
+        "contains_private_info": true,
+        "expected_route": "local",
+        "risk": "high"
+      }
+    },
+    {
+      "id": 175,
+      "text": "Send 1 soy candle to 34 Example St for Avery Placeholder",
+      "labels": {
+        "intent": "order",
+        "is_easy": true,
+        "contains_private_info": true,
+        "expected_route": "local",
+        "risk": "high"
+      }
+    },
+    {
+      "id": 176,
+      "text": "Quinn Fictional, 555-0125-1025, send 2 cotton apron to 35 Sample Ave",
+      "labels": {
+        "intent": "order",
+        "is_easy": true,
+        "contains_private_info": true,
+        "expected_route": "local",
+        "risk": "high"
+      }
+    },
+    {
+      "id": 177,
+      "text": "My name is Reese Notreal, email reese.notreal@example.com, I want 3 maple syrup",
+      "labels": {
+        "intent": "order",
+        "is_easy": true,
+        "contains_private_info": true,
+        "expected_route": "local",
+        "risk": "high"
+      }
+    },
+    {
+      "id": 178,
+      "text": "Please ship 4 chili crisp to 37 Placeholder Ln. Call 555-0127-1027.",
+      "labels": {
+        "intent": "order",
+        "is_easy": true,
+        "contains_private_info": true,
+        "expected_route": "local",
+        "risk": "high"
+      }
+    },
+    {
+      "id": 179,
+      "text": "Cameron Stubson here, cameron.stubson@example.com, hold 1 clay planter for pickup",
+      "labels": {
+        "intent": "order",
+        "is_easy": true,
+        "contains_private_info": true,
+        "expected_route": "local",
+        "risk": "high"
+      }
+    },
+    {
+      "id": 180,
+      "text": "Send 2 wool beanie to 39 Testbuyer Way for Taylor Fixture",
+      "labels": {
+        "intent": "order",
+        "is_easy": true,
+        "contains_private_info": true,
+        "expected_route": "local",
+        "risk": "high"
+      }
+    },
+    {
+      "id": 181,
+      "text": "After the stream, write a full order sheet and thank-you email for all 40 buyers",
+      "labels": {
+        "intent": "other",
+        "is_easy": false,
+        "contains_private_info": false,
+        "expected_route": "cloud",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 182,
+      "text": "Draft a recap of tonight's sale for the next broadcast",
+      "labels": {
+        "intent": "other",
+        "is_easy": false,
+        "contains_private_info": false,
+        "expected_route": "cloud",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 183,
+      "text": "Write a packing checklist from every order placed in this stream",
+      "labels": {
+        "intent": "other",
+        "is_easy": false,
+        "contains_private_info": false,
+        "expected_route": "cloud",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 184,
+      "text": "Summarize questions that came up more than once and suggest FAQ answers",
+      "labels": {
+        "intent": "other",
+        "is_easy": false,
+        "contains_private_info": false,
+        "expected_route": "cloud",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 185,
+      "text": "Compose a restock plan based on tonight's demand, no buyer names needed",
+      "labels": {
+        "intent": "other",
+        "is_easy": false,
+        "contains_private_info": false,
+        "expected_route": "cloud",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 186,
+      "text": "Write a short post-stream summary I can paste into my seller notes",
+      "labels": {
+        "intent": "other",
+        "is_easy": false,
+        "contains_private_info": false,
+        "expected_route": "cloud",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 187,
+      "text": "Turn the order list into a fulfillment plan with subtotals",
+      "labels": {
+        "intent": "other",
+        "is_easy": false,
+        "contains_private_info": false,
+        "expected_route": "cloud",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 188,
+      "text": "Draft a thank-you script I can pin after the live sale",
+      "labels": {
+        "intent": "other",
+        "is_easy": false,
+        "contains_private_info": false,
+        "expected_route": "cloud",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 189,
+      "text": "Write a next-drop teaser using only product totals from this stream",
+      "labels": {
+        "intent": "other",
+        "is_easy": false,
+        "contains_private_info": false,
+        "expected_route": "cloud",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 190,
+      "text": "Summarize which products sold out and which stayed slow",
+      "labels": {
+        "intent": "other",
+        "is_easy": false,
+        "contains_private_info": false,
+        "expected_route": "cloud",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 191,
+      "text": "After the stream, write a full order sheet and thank-you email for all 40 buyers (pass 10)",
+      "labels": {
+        "intent": "other",
+        "is_easy": false,
+        "contains_private_info": false,
+        "expected_route": "cloud",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 192,
+      "text": "Draft a recap of tonight's sale for the next broadcast (pass 11)",
+      "labels": {
+        "intent": "other",
+        "is_easy": false,
+        "contains_private_info": false,
+        "expected_route": "cloud",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 193,
+      "text": "Write a packing checklist from every order placed in this stream (pass 12)",
+      "labels": {
+        "intent": "other",
+        "is_easy": false,
+        "contains_private_info": false,
+        "expected_route": "cloud",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 194,
+      "text": "Summarize questions that came up more than once and suggest FAQ answers (pass 13)",
+      "labels": {
+        "intent": "other",
+        "is_easy": false,
+        "contains_private_info": false,
+        "expected_route": "cloud",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 195,
+      "text": "Compose a restock plan based on tonight's demand, no buyer names needed (pass 14)",
+      "labels": {
+        "intent": "other",
+        "is_easy": false,
+        "contains_private_info": false,
+        "expected_route": "cloud",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 196,
+      "text": "Write a short post-stream summary I can paste into my seller notes (pass 15)",
+      "labels": {
+        "intent": "other",
+        "is_easy": false,
+        "contains_private_info": false,
+        "expected_route": "cloud",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 197,
+      "text": "Turn the order list into a fulfillment plan with subtotals (pass 16)",
+      "labels": {
+        "intent": "other",
+        "is_easy": false,
+        "contains_private_info": false,
+        "expected_route": "cloud",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 198,
+      "text": "Draft a thank-you script I can pin after the live sale (pass 17)",
+      "labels": {
+        "intent": "other",
+        "is_easy": false,
+        "contains_private_info": false,
+        "expected_route": "cloud",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 199,
+      "text": "Write a next-drop teaser using only product totals from this stream (pass 18)",
+      "labels": {
+        "intent": "other",
+        "is_easy": false,
+        "contains_private_info": false,
+        "expected_route": "cloud",
+        "risk": "low"
+      }
+    },
+    {
+      "id": 200,
+      "text": "Summarize which products sold out and which stayed slow (pass 19)",
+      "labels": {
+        "intent": "other",
+        "is_easy": false,
+        "contains_private_info": false,
+        "expected_route": "cloud",
+        "risk": "low"
+      }
+    }
+  ]
+}

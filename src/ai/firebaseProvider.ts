@@ -1,0 +1,93 @@
+import { getGenerativeModel, InferenceMode, type AI, type SchemaRequest } from "firebase/ai";
+import { CLOUD_MODEL } from "../config/firebase";
+import type { RouterProvider } from "../types";
+import { ROUTER_SYSTEM_PROMPT } from "./prompts";
+import { normalizeInferenceSource } from "./router";
+import { DECISION_SCHEMA } from "./schema";
+
+/**
+ * Real Firebase AI Logic provider. Model construction matches the official
+ * hybrid structured-output sample (inCloudParams + onDeviceParams together).
+ */
+export function createFirebaseProvider(ai: AI): RouterProvider {
+  const structuredCloud = {
+    model: CLOUD_MODEL,
+    generationConfig: {
+      responseMimeType: "application/json",
+      responseSchema: DECISION_SCHEMA as SchemaRequest,
+    },
+  };
+
+  const onDeviceParams = {
+    promptOptions: { responseConstraint: DECISION_SCHEMA as SchemaRequest },
+    createOptions: {
+      initialPrompts: [
+        {
+          role: "system" as const,
+          content: [{ type: "text" as const, value: ROUTER_SYSTEM_PROMPT }],
+        },
+      ],
+    },
+  };
+
+  const routerOnDevice = getGenerativeModel(ai, {
+    mode: InferenceMode.ONLY_ON_DEVICE,
+    inCloudParams: structuredCloud,
+    onDeviceParams,
+  });
+
+  const routerInCloud = getGenerativeModel(ai, {
+    mode: InferenceMode.ONLY_IN_CLOUD,
+    inCloudParams: structuredCloud,
+  });
+
+  const generator = getGenerativeModel(ai, {
+    mode: InferenceMode.PREFER_ON_DEVICE,
+    inCloudParams: { model: CLOUD_MODEL },
+    onDeviceParams: {
+      createOptions: {
+        initialPrompts: [
+          {
+            role: "system" as const,
+            content: [
+              {
+                type: "text" as const,
+                value: "Write a concise post-stream order sheet from aggregated, masked data only.",
+              },
+            ],
+          },
+        ],
+      },
+    },
+  });
+
+  return {
+    async classifyOnDevice(prompt) {
+      const result = await routerOnDevice.generateContent(prompt);
+      return {
+        rawText: result.response.text(),
+        inferenceSource: normalizeInferenceSource(result.response.inferenceSource) || "ON_DEVICE",
+      };
+    },
+    async classifyInCloud(prompt) {
+      const result = await routerInCloud.generateContent(prompt);
+      return {
+        rawText: result.response.text(),
+        inferenceSource: normalizeInferenceSource(result.response.inferenceSource) || "IN_CLOUD",
+      };
+    },
+    async generatePreferOnDevice(prompt) {
+      const result = await generator.generateContent(prompt);
+      return {
+        rawText: result.response.text(),
+        inferenceSource: normalizeInferenceSource(result.response.inferenceSource),
+      };
+    },
+    async initializeDeviceModel(onProgress) {
+      // Official: call after a user gesture, before the first on-device request.
+      await routerOnDevice.initializeDeviceModel((fraction) => {
+        onProgress?.(fraction);
+      });
+    },
+  };
+}

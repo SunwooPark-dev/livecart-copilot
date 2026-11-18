@@ -1,0 +1,67 @@
+import { describe, expect, it } from "vitest";
+import { leaksRawSecrets, maskPii } from "../src/ai/masker";
+
+describe("maskPii", () => {
+  it("leaves an ordinary order comment unchanged", () => {
+    const text = "2 bottles of the sesame oil please!";
+    const result = maskPii(text);
+    expect(result.containsPrivateInfo).toBe(false);
+    expect(result.masked).toBe(text);
+    expect(result.secrets).toEqual([]);
+  });
+
+  it("leaves a product question unchanged", () => {
+    const text = "Is this gluten free?";
+    const result = maskPii(text);
+    expect(result.containsPrivateInfo).toBe(false);
+    expect(result.masked).toBe(text);
+  });
+
+  it("masks phone, address, and an adjacent full name", () => {
+    const text = "Jane Doe, 555-123-4567, send 3 to 12 Example St";
+    const result = maskPii(text);
+    expect(result.containsPrivateInfo).toBe(true);
+    expect(result.masked).not.toContain("555-123-4567");
+    expect(result.masked).not.toContain("12 Example St");
+    expect(result.masked).not.toContain("Jane Doe");
+    expect(result.masked).toContain("[PHONE]");
+    expect(result.masked).toContain("[ADDRESS]");
+    expect(result.masked).toContain("[NAME]");
+    expect(result.secrets).toEqual(expect.arrayContaining(["555-123-4567", "12 Example St", "Jane Doe"]));
+  });
+
+  it("masks an email address", () => {
+    const text = "Please email the receipt to casey.example@example.com thanks";
+    const result = maskPii(text);
+    expect(result.containsPrivateInfo).toBe(true);
+    expect(result.masked).toContain("[EMAIL]");
+    expect(result.masked).not.toContain("casey.example@example.com");
+  });
+
+  it("masks a parenthesized phone number", () => {
+    const text = "Call me at (555) 123-4567 when it ships";
+    const result = maskPii(text);
+    expect(result.containsPrivateInfo).toBe(true);
+    expect(result.masked).toContain("[PHONE]");
+    expect(result.masked).not.toContain("(555) 123-4567");
+  });
+
+  it("masks a name introduced in a sentence", () => {
+    const text = "My name is Riley Testbuyer and I want 1 mug";
+    const result = maskPii(text);
+    expect(result.containsPrivateInfo).toBe(true);
+    expect(result.masked).toContain("[NAME]");
+    expect(result.masked).not.toContain("Riley Testbuyer");
+  });
+
+  it("does not treat a spam link as private info", () => {
+    const result = maskPii("FREE FOLLOWERS click bit.ly/xyz");
+    expect(result.containsPrivateInfo).toBe(false);
+  });
+
+  it("reports a leak when the raw phone is still present", () => {
+    const original = "Jane Doe, 555-123-4567, send 3 to 12 Example St";
+    expect(leaksRawSecrets(original, original)).toBe(true);
+    expect(leaksRawSecrets(original, maskPii(original).masked)).toBe(false);
+  });
+});
