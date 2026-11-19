@@ -1,15 +1,25 @@
 import { initializeApp, type FirebaseApp, type FirebaseOptions } from "firebase/app";
+import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "firebase/app-check";
 import { getAI, GoogleAIBackend, type AI } from "firebase/ai";
+import { applyAppCheckDebugToken } from "./appCheckDebug";
 
 /**
  * Firebase and AI Logic setup, following the official web hybrid pattern:
- * initializeApp → getAI(app, { backend: new GoogleAIBackend() }) →
+ * initializeApp → initializeAppCheck (if enabled) →
+ * getAI(app, { backend: new GoogleAIBackend(), useLimitedUseAppCheckTokens }) →
  * getGenerativeModel(ai, { mode }).
- * See firebase/quickstart-js ai-react-app and
- * https://firebase.google.com/docs/ai-logic/hybrid/web/get-started
+ *
+ * App Check (web): ReCaptchaEnterpriseProvider + isTokenAutoRefreshEnabled,
+ * and in dev only, self.FIREBASE_APPCHECK_DEBUG_TOKEN before initializeAppCheck.
+ * Do not add localhost to allowed reCAPTCHA domains.
+ * See:
+ *   https://firebase.google.com/docs/ai-logic/app-check
+ *   https://firebase.google.com/docs/app-check/web/recaptcha-enterprise-provider
+ *   https://firebase.google.com/docs/app-check/web/debug-provider
+ *   firebase/quickstart-js ai-react-app
  *
  * Config values come from Vite env (see .env.example). No real keys are
- * committed. App Check is behind a flag and is left as a TODO for S2.
+ * committed. The App Check debug token must never appear in a production build.
  */
 
 export const CLOUD_MODEL = "gemini-3.5-flash-lite";
@@ -20,7 +30,7 @@ export type FirebaseContext = {
   configured: true;
 };
 
-const PLACEHOLDER_MARKERS = ["", "YOUR_API_KEY", "YOUR_PROJECT_ID", "REPLACE_ME"];
+const PLACEHOLDER_MARKERS = ["", "YOUR_API_KEY", "YOUR_PROJECT_ID", "REPLACE_ME", "YOUR_SITE_KEY"];
 
 export function readFirebaseOptions(): FirebaseOptions {
   return {
@@ -48,18 +58,13 @@ export function isAppCheckFlagOn(): boolean {
   return import.meta.env.VITE_ENABLE_APP_CHECK === "true";
 }
 
-/**
- * TODO(S2): After the Firebase project exists, enable App Check with
- * reCAPTCHA Enterprise (Spark free tier) and/or a debug token, then set
- * VITE_ENABLE_APP_CHECK=true and VITE_RECAPTCHA_ENTERPRISE_SITE_KEY.
- *
- * Official AI Logic pattern (JS SDK v12.14.0+):
- *   initializeAppCheck(app, { provider: new ReCaptchaEnterpriseProvider(siteKey), isTokenAutoRefreshEnabled: true })
- *   getAI(app, { backend: new GoogleAIBackend(), useLimitedUseAppCheckTokens: true })
- *
- * Do not enable this flag until those console steps are done. Hackathon
- * rules require App Check (debug tokens are accepted).
- */
+function isUsableSiteKey(siteKey: string | undefined): siteKey is string {
+  if (!siteKey) return false;
+  if (PLACEHOLDER_MARKERS.includes(siteKey)) return false;
+  if (siteKey.startsWith("YOUR_")) return false;
+  return true;
+}
+
 export function initFirebase(): FirebaseContext | { configured: false; reason: string } {
   const options = readFirebaseOptions();
   if (!isFirebaseConfigured(options)) {
@@ -72,11 +77,29 @@ export function initFirebase(): FirebaseContext | { configured: false; reason: s
   const app = initializeApp(options);
 
   if (isAppCheckFlagOn()) {
-    // TODO(S2): wire initializeAppCheck + ReCaptchaEnterpriseProvider here.
-    // Left behind a flag so S2 can land without changing the router.
-    console.warn(
-      "VITE_ENABLE_APP_CHECK is true, but App Check initialization is still a TODO (S2). Cloud calls will proceed without App Check until that work lands.",
-    );
+    const siteKey = import.meta.env.VITE_RECAPTCHA_ENTERPRISE_SITE_KEY;
+    if (!isUsableSiteKey(siteKey)) {
+      return {
+        configured: false,
+        reason: "App Check is enabled but VITE_RECAPTCHA_ENTERPRISE_SITE_KEY is missing or still a placeholder.",
+      };
+    }
+
+    // Dev-only: Vite inlines import.meta.env.DEV as a compile-time boolean, so
+    // production builds dead-code-eliminate this branch. vite.config.ts also
+    // blanks VITE_APPCHECK_DEBUG_TOKEN during `vite build` as a second guard.
+    if (import.meta.env.DEV) {
+      applyAppCheckDebugToken(
+        self as typeof self & { FIREBASE_APPCHECK_DEBUG_TOKEN?: string | boolean },
+        true,
+        import.meta.env.VITE_APPCHECK_DEBUG_TOKEN,
+      );
+    }
+
+    initializeAppCheck(app, {
+      provider: new ReCaptchaEnterpriseProvider(siteKey),
+      isTokenAutoRefreshEnabled: true,
+    });
   }
 
   const useLimitedUse = isAppCheckFlagOn();

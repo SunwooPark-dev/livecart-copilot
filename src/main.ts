@@ -56,9 +56,9 @@ async function boot() {
 function render() {
   const box = root!.querySelector<HTMLTextAreaElement>("textarea[name=comment]");
   if (box) draft = box.value;
-  const cfgNote = configured
-    ? `Firebase project: ready. App Check flag is ${isAppCheckFlagOn() ? "on (S2 wiring still TODO)" : "off (TODO S2)"}.`
-    : "Firebase config is not set. This session uses an on-browser demo provider. Nothing leaves this page.";
+  const cfgNote = firebase.configured
+    ? `Firebase project: ready. App Check flag is ${isAppCheckFlagOn() ? "on" : "off"}.`
+    : `${firebase.reason} This session uses an on-browser demo provider. Nothing leaves this page.`;
   const nanoNote = availabilityLabel(nano);
 
   root!.innerHTML = `

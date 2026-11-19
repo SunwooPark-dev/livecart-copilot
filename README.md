@@ -18,7 +18,7 @@ These are the runtime Firebase AI Logic imports and calls, following the officia
 
 | File | What it does |
 |---|---|
-| `src/config/firebase.ts` | `initializeApp`, `getAI(..., { backend: new GoogleAIBackend() })`. App Check is behind `VITE_ENABLE_APP_CHECK` (TODO S2). |
+| `src/config/firebase.ts` | `initializeApp`, optional `initializeAppCheck` + `ReCaptchaEnterpriseProvider` when `VITE_ENABLE_APP_CHECK=true` (dev debug token set only under `import.meta.env.DEV`, then App Check, then `getAI`). `getAI(..., { backend: new GoogleAIBackend(), useLimitedUseAppCheckTokens })`. |
 | `src/ai/firebaseProvider.ts` | `getGenerativeModel` with `InferenceMode.ONLY_ON_DEVICE` (router), `ONLY_IN_CLOUD` (masked fallback classify), and `PREFER_ON_DEVICE` (order sheet). Structured output uses `inCloudParams.generationConfig.responseSchema` and `onDeviceParams.promptOptions.responseConstraint`. `initializeDeviceModel()` runs after a user gesture. |
 | `src/ai/router.ts` | Catches the `ONLY_ON_DEVICE` exception, masks, then classifies. |
 | `src/ai/generate.ts` | Builds the aggregated prompt and refuses to call the model if a raw secret is present. |
@@ -45,7 +45,7 @@ npm run dev
 
 Leave `.env.local` uncommitted. This repo only ships `.env.example` with empty placeholders.
 
-App Check is required by the hackathon rules and is not wired yet. See the TODO in `src/config/firebase.ts` (milestone S2).
+App Check is required by the hackathon rules. When `VITE_ENABLE_APP_CHECK=true`, the app initializes `ReCaptchaEnterpriseProvider` before `getAI`, with a debug token applied only in dev. Do not commit `.env.local` or ship the debug token in a production build. Do not add localhost to allowed reCAPTCHA domains.
 
 ## Tests and data
 
@@ -58,4 +58,4 @@ npm run build
 
 ## Status
 
-The Firebase project, web-app config values, and App Check setup still need a Firebase console login. Until those exist, the UI runs a clearly labeled in-browser demo provider so the four demo scenes can be walked through without any network model calls.
+With Firebase web config and App Check present in `.env.local`, the UI uses the Firebase AI Logic provider. If config is missing, it falls back to a clearly labeled in-browser demo provider so the four demo scenes can be walked through without any network model calls.
