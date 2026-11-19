@@ -3,7 +3,7 @@ import { CLOUD_MODEL } from "../config/firebase";
 import type { RouterProvider } from "../types";
 import { ROUTER_SYSTEM_PROMPT } from "./prompts";
 import { normalizeInferenceSource } from "./router";
-import { DECISION_SCHEMA } from "./schema";
+import { CLOUD_DECISION_SCHEMA, DECISION_SCHEMA } from "./schema";
 
 /**
  * Real Firebase AI Logic provider. Model construction matches the official
@@ -14,7 +14,7 @@ export function createFirebaseProvider(ai: AI): RouterProvider {
     model: CLOUD_MODEL,
     generationConfig: {
       responseMimeType: "application/json",
-      responseSchema: DECISION_SCHEMA as SchemaRequest,
+      responseSchema: CLOUD_DECISION_SCHEMA as SchemaRequest,
     },
   };
 
