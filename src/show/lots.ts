@@ -1,4 +1,5 @@
-import { breakEvenPrice, estimateFees, estimatedNet, normalizeFeeSettings, type FeeSettings } from "./fees";
+import { breakEvenPrice, estimateFees, estimatedNet, isFeeRuleUsable, toFeeRule, type FeeRule, type FeeSettings } from "./fees";
+import { dollarsToCents, formatCents } from "./money";
 
 export type LotKind = "hook" | "main";
 
@@ -22,6 +23,7 @@ export type LotIssue = {
 
 export type Lot = {
   id: string;
+  productId?: string;
   name: string;
   sku: string;
   category: string;
@@ -64,6 +66,7 @@ export type LotComputation = {
   minSellPrice: number | null;
   expectedProfit: number | null;
   status: LotState;
+  displayStatus: string;
   issues: LotIssue[];
   belowBreakEven: boolean;
   missingCost: boolean;
@@ -75,45 +78,60 @@ function issue(code: keyof typeof LOT_MESSAGES | LotState, override?: Partial<Lo
   return { code: (override?.code ?? code) as LotState, message: override?.message ?? catalog.message, recovery: override?.recovery ?? catalog.recovery };
 }
 
-export function lotStatus(lot: Lot, settings: FeeSettings, flags?: { recalculating?: boolean; saveFailed?: boolean }): LotComputation {
-  const fees = normalizeFeeSettings(settings);
+
+export function displayStatus(row: { status: LotState; expectedProfit: number | null; issues: LotIssue[] }): string {
+  if (row.issues.some((issue) => issue.message === LOT_MESSAGES.ZERO_COST_UNCONFIRMED.message)) return "Confirm zero cost";
+  if (row.status === "READY" && row.expectedProfit === 0) return "At break-even";
+  if (row.status === "READY") return "Costs covered";
+  if (row.status === "BELOW_BEP") return "Below break-even";
+  if (row.status === "MISSING_COST") return "Missing cost";
+  if (row.status === "MISSING_PRICE") return "Missing price";
+  if (row.status === "UNKNOWN_FEES") return "Unknown fees";
+  if (row.status === "INVALID_DATA") return "Invalid data";
+  if (row.status === "OUT_OF_STOCK") return "Out of stock";
+  return row.status;
+}
+
+export function formatProfit(value: number | null | undefined): string {
+  if (value === null || value === undefined || !Number.isFinite(value)) return "—";
+  return formatCents(dollarsToCents(value));
+}
+
+export function lotStatus(lot: Lot, settings: FeeSettings | FeeRule, flags?: { recalculating?: boolean; saveFailed?: boolean }): LotComputation {
+  const rule = toFeeRule(settings);
   const issues: LotIssue[] = [];
   const missingCost = lot.cost === null;
   const costIsZero = lot.cost === 0;
   const invalidCost = lot.cost !== null && (!Number.isFinite(lot.cost) || lot.cost < 0);
-  const invalidPrice =
-    lot.targetPrice !== null && (!Number.isFinite(lot.targetPrice) || lot.targetPrice < 0);
-  const hasPrice = lot.targetPrice !== null && Number.isFinite(lot.targetPrice) && lot.targetPrice > 0;
-  const unknownFees = fees.percent < 0 || fees.percent >= 1 || !Number.isFinite(fees.percent) || !Number.isFinite(fees.fixed);
+  const invalidPrice = lot.targetPrice !== null && (!Number.isFinite(lot.targetPrice) || lot.targetPrice < 0);
+  const hasPrice = lot.targetPrice !== null && Number.isFinite(lot.targetPrice) && lot.targetPrice >= 0 && !invalidPrice;
+  const unknownFees = !isFeeRuleUsable(rule);
   const outOfStock = lot.stock !== null && lot.stock <= 0;
+  const unconfirmedZero = costIsZero && !lot.zeroCostConfirmed;
 
   if (invalidCost) issues.push(issue("NEGATIVE_COST", { code: "INVALID_DATA" }));
   if (invalidPrice) issues.push(issue("NEGATIVE_PRICE", { code: "INVALID_DATA" }));
   if (unknownFees) issues.push(issue("UNKNOWN_FEES"));
   if (missingCost) issues.push(issue("MISSING_COST"));
-  if (costIsZero && !lot.zeroCostConfirmed) issues.push(issue("ZERO_COST_UNCONFIRMED", { code: "INVALID_DATA" }));
-  if (!missingCost && !invalidCost && !hasPrice && !invalidPrice) issues.push(issue("MISSING_PRICE"));
+  if (unconfirmedZero) issues.push(issue("ZERO_COST_UNCONFIRMED", { code: "INVALID_DATA" }));
+  if (lot.targetPrice === null) issues.push(issue("MISSING_PRICE"));
   if (outOfStock) issues.push(issue("OUT_OF_STOCK"));
 
-  const minSellPrice =
-    missingCost || invalidCost || unknownFees ? null : breakEvenPrice(lot.cost, fees);
-  const feeAmount = hasPrice && !unknownFees ? estimateFees(lot.targetPrice as number, fees) : null;
+  const hideMath = missingCost || invalidCost || unknownFees || unconfirmedZero;
+  const minSellPrice = hideMath ? null : breakEvenPrice(lot.cost, rule);
+  const feeAmount = hasPrice && !unknownFees ? estimateFees(lot.targetPrice as number, rule) : null;
   const expectedProfit =
-    !missingCost && !invalidCost && hasPrice && !unknownFees
-      ? estimatedNet(lot.targetPrice as number, lot.cost as number, fees)
-      : null;
-  const belowBreakEven =
-    minSellPrice !== null && hasPrice && (lot.targetPrice as number) < minSellPrice;
+    !hideMath && hasPrice ? estimatedNet(lot.targetPrice as number, lot.cost as number, rule) : null;
+  const belowBreakEven = expectedProfit !== null && expectedProfit < 0;
   if (belowBreakEven) issues.push(issue("BELOW_BEP"));
 
   if (flags?.recalculating) issues.push({ code: "RECALCULATING", message: "Recalculating profit", recovery: "Wait for the update to finish" });
   if (flags?.saveFailed) issues.push(issue("SAVE_FAILED"));
 
-  // One primary state, fail-closed, no double counting: first matching severity wins.
   let status: LotState;
   if (flags?.saveFailed) status = "SAVE_FAILED";
   else if (flags?.recalculating) status = "RECALCULATING";
-  else if (invalidCost || invalidPrice || (costIsZero && !lot.zeroCostConfirmed)) status = "INVALID_DATA";
+  else if (invalidCost || invalidPrice || unconfirmedZero) status = "INVALID_DATA";
   else if (unknownFees) status = "UNKNOWN_FEES";
   else if (missingCost) status = "MISSING_COST";
   else if (!hasPrice) status = "MISSING_PRICE";
@@ -122,17 +140,20 @@ export function lotStatus(lot: Lot, settings: FeeSettings, flags?: { recalculati
   else status = "READY";
 
   const ready = status === "READY";
-  return {
+  const computation = {
     lot,
-    fees: feeAmount,
+    fees: Number.isFinite(feeAmount as number) ? feeAmount : null,
     minSellPrice,
-    expectedProfit,
+    expectedProfit: Number.isFinite(expectedProfit as number) ? expectedProfit : null,
     status,
     issues,
     belowBreakEven,
     missingCost,
     ready,
+    displayStatus: "",
   };
+  computation.displayStatus = displayStatus(computation);
+  return computation;
 }
 
 export type OverviewMetrics = {
@@ -146,7 +167,7 @@ export type OverviewMetrics = {
   rows: LotComputation[];
 };
 
-export function computeOverview(lots: Lot[], settings: FeeSettings): OverviewMetrics {
+export function computeOverview(lots: Lot[], settings: FeeSettings | FeeRule): OverviewMetrics {
   const rows = lots.map((lot) => lotStatus(lot, settings));
   const readyCount = rows.filter((row) => row.ready).length;
   const belowBreakEvenCount = rows.filter((row) => row.status === "BELOW_BEP").length;
@@ -155,7 +176,9 @@ export function computeOverview(lots: Lot[], settings: FeeSettings): OverviewMet
   const profitRows = rows.filter((row) => row.expectedProfit !== null);
   // Never show $0 profit when every cost is missing — total is unknown.
   const totalExpectedProfit =
-    calculableCount === 0 ? null : Math.round(profitRows.reduce((sum, row) => sum + (row.expectedProfit as number), 0) * 100) / 100;
+    calculableCount === 0
+      ? null
+      : profitRows.reduce((sum, row) => sum + Math.round((row.expectedProfit as number) * 100), 0) / 100;
   return {
     productCount: lots.length,
     readyCount,
