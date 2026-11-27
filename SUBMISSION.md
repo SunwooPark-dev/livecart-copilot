@@ -4,7 +4,7 @@ Status: v3 after the public-repo push. Paste into https://devpost.com/software/l
 Rule: no number goes in unless measured and labeled with the path that produced it.
 
 Public GitHub repo (verified public, unauthenticated curl HTTP 200, Apache-2.0): https://github.com/SunwooPark-dev/livecart-copilot
-Hosted demo: **not deployed yet**. The Sprint 3 quota project must not be used (it is scheduled to go away around 30 Nov 2026). The demo must run on Sunwoo's own Firebase project on the Spark/free tier, with the app's default 15 RPM client cap. This box has no Firebase Hosting or Vercel project file, no CLI on PATH, and no authenticated hosting login, so a live URL could not be created in this pass.
+Hosted demo (verified HTTP 200, Hobby/free Vercel, no deployment protection): https://livecart-copilot.vercel.app — uses Sunwoo's own Firebase project `livecart-copilot` on the Spark/free tier and the app's default 15 RPM client cap, not the Sprint 3 quota project.
 
 ## Tagline
 Gemini Nano decides on the device, cloud Gemini does the heavy lifting, and buyers' private info never leaves the seller's browser.
@@ -76,7 +76,7 @@ All application code in this repository was written during the contest period. T
 - Quality of the Idea: Hybrid is used as an on-device decision layer plus cloud writing, not only as "fall back if Nano is missing." Privacy routing is enforced by the app.
 
 ## Links
-- Hosted demo: **TBD** — not deployed from this box. Must use Sunwoo's own Firebase Spark/free-tier project and the app's 15 RPM client cap, not the Sprint 3 quota project.
+- Hosted demo: https://livecart-copilot.vercel.app — Sunwoo's own Firebase project `livecart-copilot` (Spark/free tier) and the app's 15 RPM client cap, not the Sprint 3 quota project.
 - Repo (GitHub, public, Apache-2.0): https://github.com/SunwooPark-dev/livecart-copilot
 - Video (YouTube, public, under 3:00): **TBD** after the 28 Nov recording of scenes 2–3 on Sunwoo's PC.
 
@@ -88,7 +88,7 @@ Copy the sections above from Tagline through Links into the Devpost software pag
 
 Fill the three official links as:
 - GitHub: https://github.com/SunwooPark-dev/livecart-copilot
-- Hosted demo: (paste the Firebase Hosting URL once Sunwoo deploys on his own Spark project)
+- Hosted demo: https://livecart-copilot.vercel.app
 - Video: (paste the public YouTube URL after the 28 Nov recording)
 
 ---
@@ -103,7 +103,7 @@ LiveCart Copilot is a Chrome seller console for solo live-commerce hosts. Gemini
 
 Hackathon: #BuildHybridAI
 Repository: https://github.com/SunwooPark-dev/livecart-copilot
-Hosted demo: TBD (Sunwoo's own Firebase free-tier project; not the Sprint 3 quota account)
+Hosted demo: https://livecart-copilot.vercel.app (Sunwoo's own Firebase project livecart-copilot, Spark/free tier; not the Sprint 3 quota account)
 License: Apache-2.0
 
 All names, phone numbers, and product examples in this video are synthetic. On-device accuracy was not measured on the development box; this video does not claim an unmeasured on-device score. English narration, under 3:00. Public visibility required by the official rules.
