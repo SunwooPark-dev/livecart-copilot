@@ -60,4 +60,31 @@ describe("order line extraction", () => {
     expect(calls[0]).not.toContain("Jane Doe");
     expect(calls[0]).toContain("item (details kept on device)");
   });
+
+  it("strips a leading 2 × marker and uses it as the quantity", () => {
+    const text = "2 × red hoodies please, size M";
+    expect(inferQuantity(text)).toBe(2);
+    const product = inferProduct(text, false);
+    expect(product).not.toMatch(/^[×xX]/);
+    expect(product.toLowerCase()).toContain("red hoodies");
+    expect(product).not.toBe("item from comment");
+  });
+
+  it("strips a leading 2x marker when a space follows x", () => {
+    const text = "2x red hoodies please, size M";
+    expect(inferQuantity(text)).toBe(2);
+    const product = inferProduct(text, false);
+    expect(product).not.toMatch(/^[×xX]/);
+    expect(product.toLowerCase()).toContain("red hoodies");
+  });
+
+  it("does not treat a leading 2x4 dimension as a quantity marker", () => {
+    expect(inferQuantity("2x4 lumber")).toBe(1);
+    expect(inferProduct("2x4 lumber", false).toLowerCase()).toContain("2x4");
+  });
+
+  it("still reads quantity from unit words and order verbs", () => {
+    expect(inferQuantity("2 bottles of the sesame oil please!")).toBe(2);
+    expect(inferProduct("2 bottles of the sesame oil please!", false).toLowerCase()).toContain("sesame oil");
+  });
 });

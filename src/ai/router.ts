@@ -70,6 +70,7 @@ async function classifyWithNano(
     cloudPrompt: null,
     maskedText: mask.masked,
     parseFailed,
+    cloudModel: null,
     notice: parseFailed
       ? "On-device JSON could not be parsed. Held locally; raw text was not sent to the cloud."
       : null,
@@ -85,10 +86,11 @@ async function classifyWithMaskedCloud(
   const cloudPrompt = classifyUserPrompt(mask.masked);
   assertNoRawSecrets(original, cloudPrompt);
 
-  const { decision, parseFailed, source } = await generateDecision(
+  const { decision, parseFailed, source, cloudModel } = await generateDecision(
     () => provider.classifyInCloud(cloudPrompt),
   );
   const applied = finalizeDecision(decision, parseFailed, mask);
+  const modelNote = cloudModel ? ` Model: ${cloudModel}.` : "";
   return {
     decision: applied,
     inferenceSource: source,
@@ -96,27 +98,31 @@ async function classifyWithMaskedCloud(
     cloudPrompt,
     maskedText: mask.masked,
     parseFailed,
+    cloudModel: cloudModel ?? null,
     notice: parseFailed
       ? `${notice} Cloud JSON could not be parsed. Held locally.`
       : source === "NONE"
         ? "Cloud path is saturated. A local heuristic was used. Raw text was not sent to the cloud."
-        : notice,
+        : `${notice}${modelNote}`,
   };
 }
 
 async function generateDecision(
-  call: () => Promise<{ rawText: string; inferenceSource: InferenceSourceBadge }>,
+  call: () => Promise<{ rawText: string; inferenceSource: InferenceSourceBadge; cloudModel?: string | null }>,
 ): Promise<{
   decision: ReturnType<typeof parseDecision>;
   parseFailed: boolean;
   source: InferenceSourceBadge;
+  cloudModel?: string | null;
 }> {
   let source: InferenceSourceBadge = "NONE";
+  let cloudModel: string | null | undefined;
   for (let attempt = 0; attempt < 2; attempt++) {
     const result = await call();
     source = result.inferenceSource;
+    cloudModel = result.cloudModel;
     try {
-      return { decision: parseDecision(result.rawText), parseFailed: false, source };
+      return { decision: parseDecision(result.rawText), parseFailed: false, source, cloudModel };
     } catch {
       // Retry once on the same path. Never escalate a parse failure by
       // sending the raw comment to a different backend.
@@ -132,6 +138,7 @@ async function generateDecision(
     },
     parseFailed: true,
     source,
+    cloudModel,
   };
 }
 

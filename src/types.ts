@@ -50,6 +50,8 @@ export type ClassifyResult = {
   maskedText: string;
   parseFailed: boolean;
   notice: string | null;
+  /** Cloud model that produced the decision, if any (proxy or fallback). */
+  cloudModel?: string | null;
 };
 
 export type GenerateResult = {
@@ -60,8 +62,8 @@ export type GenerateResult = {
 };
 
 export type RouterProvider = {
-  classifyOnDevice(prompt: string): Promise<{ rawText: string; inferenceSource: InferenceSourceBadge }>;
-  classifyInCloud(prompt: string): Promise<{ rawText: string; inferenceSource: InferenceSourceBadge }>;
-  generatePreferOnDevice(prompt: string): Promise<{ rawText: string; inferenceSource: InferenceSourceBadge }>;
+  classifyOnDevice(prompt: string): Promise<{ rawText: string; inferenceSource: InferenceSourceBadge; cloudModel?: string | null }>;
+  classifyInCloud(prompt: string): Promise<{ rawText: string; inferenceSource: InferenceSourceBadge; cloudModel?: string | null }>;
+  generatePreferOnDevice(prompt: string): Promise<{ rawText: string; inferenceSource: InferenceSourceBadge; cloudModel?: string | null }>;
   initializeDeviceModel?(onProgress?: (fraction: number) => void): Promise<void>;
 };

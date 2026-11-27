@@ -147,3 +147,20 @@ This is a simulated seller console in the browser, not a live marketplace. Chrom
 4. Click **End sale and write order sheet** to see the cloud-written summary from aggregated, masked totals.
 
 Do not add production secrets, debug tokens, or real buyer data when testing.
+
+## Hosted cloud classify proxy (2026-11-27)
+
+The hosted demo still classifies on Firebase project `livecart-copilot` with `gemini-3.5-flash-lite` as the automatic fallback. A Vercel serverless function at `/api/classify` can call `gemini-4-carbon` first (`thinkingLevel=HIGH`, `serviceTier=priority`, 25s budget). If Carbon fails quickly and at least 8s remain, the function tries `gemini-4-neon` (`thinkingLevel=XHIGH`, `serviceTier=priority`). On proxy error, HTTP 401/403/429, timeout, or a missing server key, the browser falls back to the existing Firebase AI Logic flash-lite path. The UI shows the model that actually answered.
+
+The Sprint 3 quota key is stored only as a Vercel production sensitive environment variable. It is not in the client bundle, the git repository, responses, or logs. The client still masks PII before any cloud call and sends only the masked prompt. The function checks origin, caps input length, and applies a per-IP rate limit plus a global daily cap.
+
+Spark probes on `livecart-copilot` (no quota key) remain unchanged: `gemini-4-carbon` and `gemini-4-neon` returned HTTP 429 with Free Tier limit 0; `gemini-3.5-flash-lite` returned HTTP 200. After the key expires around 11/30 the fallback keeps the demo working.
+
+### Order line quantity
+
+A leading `2 ×` or `2x ` count marker is stripped from the product name and used as the quantity, so `2 × red hoodies please, size M` is captured as quantity 2 and product `red hoodies please, size M`, not `1 × × red hoodies please, size M`.
+
+### Profit engine (Phase 1)
+
+Lot profit uses the UX Spec v1.0 formula: `profit = price - cost - other costs - fees`, `fees = price * percent + fixed`, and break-even rounded up to the cent and re-verified so estimated profit is not negative. Unit tests use the synthetic fee rule `10% + $0.30` (not a platform policy) and the hand-verified examples: Jacket cost $28.50, target $59.00, fees $6.20, BEP $32.00, profit $24.30; Boots cost $52.80, target $55.00, fees $5.80, BEP $59.00, profit -$3.60. A missing cost is never Ready; a confirmed $0 cost is allowed. A consistency invariant test checks that status always matches the math, including the case of a target above the floor (the mockup's Boots $79 vs $73.90 false positive).
+

@@ -38,7 +38,7 @@ export class TimeoutError extends Error {
   }
 }
 
-type CloudPayload = { rawText: string; inferenceSource: InferenceSourceBadge };
+type CloudPayload = { rawText: string; inferenceSource: InferenceSourceBadge; cloudModel?: string | null };
 
 /**
  * Timeout, min-spacing limiter, retry, and circuit breaker for cloud calls.

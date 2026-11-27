@@ -1,6 +1,7 @@
 import { availabilityLabel, probeNanoAvailability } from "./ai/availability";
 import { createDemoProvider } from "./ai/demoProvider";
 import { createFirebaseProvider } from "./ai/firebaseProvider";
+import { createProxyFallbackProvider } from "./ai/proxyCloud";
 import { generateOrderSheet } from "./ai/generate";
 import { classifyComment } from "./ai/router";
 import { SaleSession } from "./ai/saleSession";
@@ -27,7 +28,7 @@ if (!root) throw new Error("#app is missing");
 const firebase = initFirebase();
 const configured = firebase.configured;
 const provider: RouterProvider = configured
-  ? createFirebaseProvider(firebase.ai)
+  ? createProxyFallbackProvider(createFirebaseProvider(firebase.ai))
   : createDemoProvider();
 
 let nano: NanoAvailability = "unavailable";
@@ -134,6 +135,7 @@ function renderComment(item: FeedItem): string {
   return `<article class="comment">
     <div class="meta">
       <span class="badge ${item.result.inferenceSource}">${item.result.inferenceSource}</span>
+      ${item.result.cloudModel ? `<span class="badge intent">${escapeHtml(item.result.cloudModel)}</span>` : ""}
       <span class="badge intent">${d.intent}</span>
       <span class="badge intent">${d.route}</span>
       ${pii}${override}
