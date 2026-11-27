@@ -4,7 +4,7 @@ A web copilot for a solo live-commerce seller. Gemini Nano, reached through Fire
 
 Built for the [#BuildHybridAI](https://firebasehybridaihackathon.devpost.com) hackathon. This is a simulated seller console, not a real marketplace, and it does not use third-party platform logos.
 
-License: [Apache-2.0](./LICENSE).
+License: [Apache-2.0](./LICENSE). Public repository: https://github.com/SunwooPark-dev/livecart-copilot
 
 ## Why hybrid
 
@@ -73,7 +73,7 @@ With Firebase web config and App Check present in `.env.local`, the UI uses the 
 
 This is a simulated seller console in the browser, not a live marketplace. Chrome desktop is the intended platform.
 
-1. Open the hosted demo (URL on the Devpost submission) or run `npm run dev` after filling `.env.local` from `.env.example`.
+1. Run `npm run dev` after filling `.env.local` from `.env.example`. A hosted demo URL is not live yet; when it is, it will be on the Devpost submission and must use the project owner's Firebase free-tier app (15 RPM client cap), not a temporary quota account.
 2. If your browser has Gemini Nano, click **Start live sale**, then **Download on-device model**, then replay or type comments. You should see an `ON_DEVICE` badge on easy classifications.
 3. If Nano is missing, the same screen still works: private details are masked locally and only the masked text is classified in the cloud, with an `IN_CLOUD` badge. You can also tick **Simulate Nano unavailable**.
 4. Click **End sale and write order sheet** to see the cloud-written summary from aggregated, masked totals.
