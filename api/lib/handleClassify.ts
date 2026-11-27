@@ -7,7 +7,7 @@ import {
   takeRateLimit,
   type GeminiCaller,
   type RateStore,
-} from "./proxyCore";
+} from "./proxyCore.js";
 
 export type ClassifyRequest = {
   method: string;

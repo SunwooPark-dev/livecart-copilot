@@ -1,6 +1,6 @@
-import { ROUTER_SYSTEM_PROMPT } from "../../src/ai/prompts";
-import { CLOUD_DECISION_SCHEMA } from "../../src/ai/schema";
-import type { GeminiCaller } from "./proxyCore";
+import { ROUTER_SYSTEM_PROMPT } from "../../src/ai/prompts.js";
+import { CLOUD_DECISION_SCHEMA } from "../../src/ai/schema.js";
+import type { GeminiCaller } from "./proxyCore.js";
 
 export function createGeminiCaller(apiKey: string, fetchImpl: typeof fetch = fetch): GeminiCaller {
   return async ({ model, thinkingLevel, serviceTier, prompt, timeoutMs }) => {
