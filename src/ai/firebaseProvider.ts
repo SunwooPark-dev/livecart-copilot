@@ -14,6 +14,7 @@ export function createFirebaseProvider(ai: AI, options?: CloudGuardOptions): Rou
   const timeoutMs = options?.timeoutMs ?? DEFAULT_TIMEOUT_MS;
   const structuredCloud = {
     model: CLOUD_MODEL,
+    systemInstruction: ROUTER_SYSTEM_PROMPT,
     generationConfig: {
       responseMimeType: "application/json",
       responseSchema: CLOUD_DECISION_SCHEMA as SchemaRequest,
