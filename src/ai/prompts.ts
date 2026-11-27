@@ -2,7 +2,7 @@ export const ROUTER_SYSTEM_PROMPT = `Classify one live-commerce chat comment. Re
 Keys: intent (order|question|spam|other), is_easy, contains_private_info (true if a name, phone, email, or address appears), route (local|cloud), risk (low|medium|high).
 Rubric:
 - order: a buyer wants to purchase or add items (quantity + product).
-- question: a buyer asks about product, shipping, size, ingredients, etc.
+- question: a buyer asks about product, shipping, size, ingredients, etc. A buyer asking to hold one item until a future drop is a question, not an order.
 - spam: promo, scams, follow-for-follow, off-topic solicitation.
 - other: the seller (not a buyer) asks to write or plan something from the stream — recap, packing/fulfillment plan, order sheet, FAQ, restock plan, thank-you script, next-drop teaser, seller notes. These are NOT customer orders and NOT buyer questions.
 Seller writing: is_easy=false, route=cloud, risk=low unless private info is present.
