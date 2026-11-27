@@ -151,13 +151,13 @@ describe("TEST-FE fee engine", () => {
     expect(parseG1Rule(twoPct)).toEqual({ ok: false, code: "UNSUPPORTED_RULE" });
     expect(computeFloor(5280, 0, twoPct)).toEqual({ ok: false, code: "UNSUPPORTED_RULE" });
     expect(computeFee(5500, twoPct)).toEqual({ ok: false, code: "UNSUPPORTED_RULE" });
-    const withShipping = rule([
+    const withShipping = parseG1Rule(rule([
       { type: "percentage", bps: 1000 },
       { type: "fixed", cents: 30 },
       { type: "shipping", cents: 100 },
-    ]);
-    expect(parseG1Rule(withShipping).ok).toBe(false);
-    if (!parseG1Rule(withShipping).ok) expect(parseG1Rule(withShipping).code).toBe("UNSUPPORTED_RULE");
+    ]));
+    expect(withShipping.ok).toBe(false);
+    if (!withShipping.ok) expect(withShipping.code).toBe("UNSUPPORTED_RULE");
     const twoFixed = rule([
       { type: "fixed", cents: 30 },
       { type: "fixed", cents: 15 },
@@ -206,11 +206,9 @@ describe("TEST-FE fee engine", () => {
   });
 
   it("TEST-FE-019 Overflow returns INVALID_INPUT", () => {
-    const huge = rule([{ type: "percentage", bps: 1000 }]);
-    expect(computeFee(Number.MAX_SAFE_INTEGER, huge).ok).toBe(false);
-    if (!computeFee(Number.MAX_SAFE_INTEGER, huge).ok) {
-      expect(computeFee(Number.MAX_SAFE_INTEGER, huge).code).toBe("INVALID_INPUT");
-    }
+    const overflow = computeFee(Number.MAX_SAFE_INTEGER, rule([{ type: "percentage", bps: 1000 }]));
+    expect(overflow.ok).toBe(false);
+    if (!overflow.ok) expect(overflow.code).toBe("INVALID_INPUT");
   });
 
   it("TEST-FE-020 Expired fee rule is reported as FEE_RULE_EXPIRED", () => {

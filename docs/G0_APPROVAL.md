@@ -19,3 +19,6 @@ If the original document is supplied later, replace the file, re-hash, and note 
 **Hackathon override (explicit).** Keep the Vercel demo deployed. Use the storage adapter (demo: `localStorage`; tests: in-memory), not Postgres. Real auth and production workspace isolation remain next steps.
 
 **Fixture.** The Section 7 canonical ten-lot fixture in the frozen spec is the only seed for acceptance tests. 별오 hand-verified the $112.00 seed subtotal and the $129.40 post-fix subtotal; the engine must re-derive those figures, not copy labels.
+
+
+**Original-text recovery (2026-11-27 12:33 PT America/Los_Angeles).** SearchTranscripts for `G0 개발 명세 보정판` was run again in this executor session and returned no messages ("This session has no record of what was said to read."). The parent / main chat is not reachable from this agent. `design-refs/SPEC_v1.1.1_original.md` was **not** created. The condensed reconstruction `SPEC_v1.1.1.md` (sha256 `4e25fd00cbd8922156cbcef568d18859575137417a520e2ff876169f4283cd56`) remains the interim canonical contract. If the verbatim source is supplied later, save it as `design-refs/SPEC_v1.1.1_original.md`, hash it, and point this file at that original as canonical.

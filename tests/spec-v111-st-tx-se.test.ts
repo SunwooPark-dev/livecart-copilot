@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DomainError, ErrorCode } from "../src/domain/errors";
+import { ErrorCode } from "../src/domain/errors";
 import { SAMPLE_FEES_V1, selectEligibleFeeRule } from "../src/domain/fees";
 import { computePlanHash, canonicalJson } from "../src/domain/hash";
 import { createTestAuthAdapter } from "../src/domain/roles";
@@ -71,9 +71,6 @@ describe("TEST-ST plan and session states", () => {
     const { svc } = await boot();
     await makeVerified(svc);
     const before = (await svc.load(FIXTURE_WORKSPACE_ID)).shows[0];
-    await svc.patchLot(owner, "slot-01", { target: before.lots ? 5900 : 5900 });
-    // slot-01 jacket target is already 5900
-    const after = (await svc.load(FIXTURE_WORKSPACE_ID)).shows[0];
     const lot = (await svc.load(FIXTURE_WORKSPACE_ID)).lots.find((row) => row.id === "slot-01");
     await svc.patchLot(owner, "slot-01", { target: lot?.target ?? null });
     const again = (await svc.load(FIXTURE_WORKSPACE_ID)).shows[0];
@@ -84,22 +81,6 @@ describe("TEST-ST plan and session states", () => {
   it("TEST-ST-007 Changes to a product outside the show are ignored by the hash", async () => {
     const { svc } = await boot();
     await makeVerified(svc);
-    const before = (await svc.load(FIXTURE_WORKSPACE_ID)).shows[0].plan_hash;
-    // add a library-only product via patch of a new product not in show: use seed leftover none; simulate by adding through adapter
-    const data = await svc.load(FIXTURE_WORKSPACE_ID);
-    data.products.push({
-      workspace_id: FIXTURE_WORKSPACE_ID,
-      id: "prod-outside",
-      sku: "OUT-001",
-      name: "Outside",
-      category: "General",
-      default_cost: 100,
-      default_target: 200,
-      default_other_cost: 0,
-      row_version: 1,
-    });
-    // Direct save would skip service hash refresh; use patchProduct only on in-library then
-    // Instead change default_target of a product and ensure cost_snapshot (not default) is hashed — changing default_target should not stale.
     const { svc: svc2 } = await boot();
     await makeVerified(svc2);
     const hashBefore = (await svc2.load(FIXTURE_WORKSPACE_ID)).shows[0].plan_hash;
@@ -278,10 +259,11 @@ describe("TEST-TX transactions, sales, and idempotency", () => {
     await expect(svc.recordSale(owner, session.id, "slot-02", { type: "sold", price: 5500 })).rejects.toMatchObject({
       code: ErrorCode.LOSS_CONFIRMATION_REQUIRED,
     });
+    const token = await svc.issueLossConfirmation(owner, session.id, "slot-02", 5500);
     const record = (await svc.recordSale(owner, session.id, "slot-02", {
       type: "sold",
       price: 5500,
-      confirmLoss: { price: 5500, snapshot_id: session.snapshot_id },
+      confirmLoss: { confirmation_id: token.id },
     })) as { estimated_profit: number };
     expect(record.estimated_profit).toBe(-360);
   });
@@ -553,11 +535,12 @@ describe("TEST-TX transactions, sales, and idempotency", () => {
     const { svc } = await boot();
     await makeVerified(svc);
     const session = await svc.startSession(owner, FIXTURE_SHOW_ID);
+    const token = await svc.issueLossConfirmation(owner, session.id, "slot-02", 5500);
     await expect(
       svc.recordSale(owner, session.id, "slot-02", {
         type: "sold",
-        price: 5500,
-        confirmLoss: { price: 5400, snapshot_id: session.snapshot_id },
+        price: 5400,
+        confirmLoss: { confirmation_id: token.id },
       }),
     ).rejects.toMatchObject({ code: ErrorCode.LOSS_CONFIRMATION_MISMATCH });
   });
@@ -674,5 +657,108 @@ describe("supporting G1 rules", () => {
     expect(selectEligibleFeeRule([], at)).toEqual({ ok: false, code: "FEE_RULE_NONE" });
     const twin = { ...SAMPLE_FEES_V1, id: "other" };
     expect(selectEligibleFeeRule([SAMPLE_FEES_V1, twin], at)).toEqual({ ok: false, code: "FEE_RULE_AMBIGUOUS" });
+  });
+});
+
+describe("G1 open items (loss confirm, locks, persistence, operations)", () => {
+  it("issues a 5-minute loss confirmation bound to price, snapshot, and versions", async () => {
+    const { svc } = await boot();
+    await makeVerified(svc);
+    const session = await svc.startSession(owner, FIXTURE_SHOW_ID);
+    const token = await svc.issueLossConfirmation(owner, session.id, "slot-02", 5500);
+    expect(token.price).toBe(5500);
+    expect(token.snapshot_id).toBe(session.snapshot_id);
+    expect(Date.parse(token.expires_at) - Date.parse(token.issued_at)).toBe(5 * 60 * 1000);
+    const data = await svc.load(FIXTURE_WORKSPACE_ID);
+    expect(data.lossConfirmations).toHaveLength(1);
+  });
+
+  it("rejects an expired loss confirmation using the Clock adapter", async () => {
+    const { AdjustableClock } = await import("../src/domain/fees");
+    const clock = new AdjustableClock(new Date("2026-03-15T21:00:00.000Z"));
+    const adapter = new MemoryAdapter();
+    const svc = new LiveCartService(adapter, clock);
+    await svc.seed();
+    await makeVerified(svc);
+    const session = await svc.startSession(owner, FIXTURE_SHOW_ID);
+    const token = await svc.issueLossConfirmation(owner, session.id, "slot-02", 5500);
+    clock.advanceMs(5 * 60 * 1000);
+    await expect(
+      svc.recordSale(owner, session.id, "slot-02", { type: "sold", price: 5500, confirmLoss: { confirmation_id: token.id } }),
+    ).rejects.toMatchObject({ code: ErrorCode.LOSS_CONFIRMATION_EXPIRED });
+  });
+
+  it("persists PlanCheck, FeeRuleReviewEvent, and InventoryMovement", async () => {
+    const { svc } = await boot();
+    await svc.patchLot(owner, "slot-02", { target: 5900 });
+    await svc.patchLot(owner, "slot-03", { cost_snapshot: 1200 });
+    await svc.checkPlan(owner, FIXTURE_SHOW_ID);
+    const afterCheck = await svc.load(FIXTURE_WORKSPACE_ID);
+    expect(afterCheck.planChecks).toHaveLength(1);
+    expect(afterCheck.feeRuleReviews[0].status).toBe("SYNTHETIC_TEST_ONLY");
+    await svc.verifyPlan(owner, FIXTURE_SHOW_ID);
+    const session = await svc.startSession(owner, FIXTURE_SHOW_ID);
+    await svc.recordSale(owner, session.id, "slot-01", { type: "sold", price: 5900 });
+    const sold = (await svc.load(FIXTURE_WORKSPACE_ID)).sales[0];
+    const v = (await svc.load(FIXTURE_WORKSPACE_ID)).outcomes.find((row) => row.show_lot_id === "slot-01")!.version;
+    await svc.correctSale(owner, { event_type: "SALE_VOIDED", current_record_id: sold.id, reason: "void", expectedOutcomeVersion: v });
+    const data = await svc.load(FIXTURE_WORKSPACE_ID);
+    const types = data.inventoryMovements.map((row) => row.type);
+    expect(types).toContain("SALE_DEBIT");
+    expect(types).toContain("VOID_RESTORE");
+  });
+
+  it("GET /operations/{type}/{key} replays a completed result and surfaces REQUEST_IN_PROGRESS", async () => {
+    const { svc, adapter } = await boot();
+    await makeVerified(svc);
+    const session = await svc.startSession(owner, FIXTURE_SHOW_ID);
+    await svc.recordSale(owner, session.id, "slot-01", { type: "sold", price: 5900, idempotencyKey: "op-key" });
+    const found = await svc.getOperationByTypeAndKey(owner, "record_sale", "op-key");
+    expect(found?.status).toBe("completed");
+    expect((found?.result as { show_lot_id: string }).show_lot_id).toBe("slot-01");
+    const data = await svc.load(FIXTURE_WORKSPACE_ID);
+    data.idempotency.push({
+      workspace_id: FIXTURE_WORKSPACE_ID,
+      user_id: owner.user_id,
+      operation: "record_sale",
+      key: "flying",
+      fingerprint: "x",
+      path: "/sales",
+      status: "in_flight",
+      result: null,
+      operation_id: "op-fly",
+      expires_at: Number.MAX_SAFE_INTEGER,
+      access_revoked: false,
+    });
+    await adapter.save(FIXTURE_WORKSPACE_ID, data);
+    await expect(svc.getOperationByTypeAndKey(owner, "record_sale", "flying")).rejects.toMatchObject({
+      code: ErrorCode.REQUEST_IN_PROGRESS,
+    });
+  });
+
+  it("idempotency records have no TTL and still replay after a long delay", async () => {
+    const { AdjustableClock } = await import("../src/domain/fees");
+    const clock = new AdjustableClock(new Date("2026-03-15T21:00:00.000Z"));
+    const adapter = new MemoryAdapter();
+    const svc = new LiveCartService(adapter, clock);
+    await svc.seed();
+    await makeVerified(svc);
+    const session = await svc.startSession(owner, FIXTURE_SHOW_ID);
+    const first = (await svc.recordSale(owner, session.id, "slot-01", { type: "sold", price: 5900, idempotencyKey: "forever" })) as { id: string };
+    clock.advanceMs(40 * 24 * 60 * 60 * 1000);
+    const again = (await svc.recordSale(owner, session.id, "slot-01", { type: "sold", price: 5900, idempotencyKey: "forever" })) as { id: string };
+    expect(again.id).toBe(first.id);
+    expect((await svc.load(FIXTURE_WORKSPACE_ID)).sales).toHaveLength(1);
+  });
+
+  it("serializes writes per workspace through the locked adapter queue", async () => {
+    const { svc } = await boot();
+    await Promise.all([
+      svc.patchProduct(owner, "prod-01", { name: "Jacket A" }),
+      svc.patchProduct(owner, "prod-01", { name: "Jacket B" }),
+    ]);
+    const product = (await svc.load(FIXTURE_WORKSPACE_ID)).products.find((row) => row.id === "prod-01");
+    expect(["Jacket A", "Jacket B"]).toContain(product?.name);
+    expect(product?.row_version).toBeGreaterThanOrEqual(3);
   });
 });

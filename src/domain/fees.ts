@@ -1,7 +1,7 @@
 import { DomainError, ErrorCode } from "./errors";
 import { MAX_CENTS, MIN_CENTS, ceilDivBig, fromBigIntCents, inBpsRange, inCentRange, toBigIntCents } from "./money";
 
-export type FeeVerificationStatus = "SYNTHETIC_TEST_ONLY" | "UNVERIFIED" | "VERIFIED";
+export type FeeVerificationStatus = "SYNTHETIC_TEST_ONLY" | "UNVERIFIED" | "VERIFIED" | "REVOKED";
 
 export type PercentageComponent = { type: "percentage"; bps: number; label?: string };
 export type FixedComponent = { type: "fixed"; cents: number; label?: string };
@@ -187,6 +187,17 @@ export function assertUsableRule(rule: FeeRuleVersion): G1Rule {
 
 export type Clock = { now(): Date };
 export const systemClock: Clock = { now: () => new Date() };
+
+export class AdjustableClock implements Clock {
+  constructor(private t: Date) {}
+  now(): Date {
+    return new Date(this.t.getTime());
+  }
+  advanceMs(ms: number): void {
+    this.t = new Date(this.t.getTime() + ms);
+  }
+}
+
 
 /** Start-inclusive, end-exclusive. null from = -inf, null to = +inf. */
 export function feeRuleApplicableAt(rule: FeeRuleVersion, at: Date): boolean {

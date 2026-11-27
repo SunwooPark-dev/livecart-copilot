@@ -1,6 +1,6 @@
 import { DomainError, ErrorCode } from "../domain/errors";
 import type { WorkspaceData } from "./adapter";
-import { emptyData, type StorageAdapter } from "./adapter";
+import { emptyData, normalizeWorkspace, type StorageAdapter } from "./adapter";
 
 function clone<T>(value: T): T {
   return structuredClone(value);
@@ -9,6 +9,8 @@ function clone<T>(value: T): T {
 export class MemoryAdapter implements StorageAdapter {
   private readonly spaces = new Map<string, WorkspaceData>();
   private pendingFail: string | null = null;
+  private readonly tails = new Map<string, Promise<void>>();
+
 
   async withTransaction<T>(fn: (tx: StorageAdapter) => Promise<T> | T): Promise<T> {
     const snapshot = clone(this.spaces);
@@ -23,7 +25,7 @@ export class MemoryAdapter implements StorageAdapter {
 
   async load(workspace_id: string): Promise<WorkspaceData> {
     const data = this.spaces.get(workspace_id);
-    return data ? clone(data) : emptyData();
+    return data ? normalizeWorkspace(clone(data)) : emptyData();
   }
 
   async save(workspace_id: string, data: WorkspaceData): Promise<void> {
@@ -38,6 +40,21 @@ export class MemoryAdapter implements StorageAdapter {
 
   failNextSave(reason = "simulated save failure"): void {
     this.pendingFail = reason;
+  }
+
+  async locked<T>(workspace_id: string, fn: (tx: StorageAdapter) => Promise<T> | T): Promise<T> {
+    const prev = this.tails.get(workspace_id) ?? Promise.resolve();
+    let release: () => void = () => undefined;
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    this.tails.set(workspace_id, prev.then(() => gate));
+    await prev;
+    try {
+      return await this.withTransaction(fn);
+    } finally {
+      release();
+    }
   }
 }
 
@@ -54,6 +71,10 @@ export function assertWorkspace(workspace_id: string, data: WorkspaceData): void
     data.operations,
     data.audit,
     data.feeProfiles,
+    data.planChecks ?? [],
+    data.feeRuleReviews ?? [],
+    data.inventoryMovements ?? [],
+    data.lossConfirmations ?? [],
   ];
   for (const group of groups) {
     for (const row of group) {

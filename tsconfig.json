@@ -27,5 +27,9 @@
     "tests",
     "vite.config.ts",
     "api"
+  ],
+  "exclude": [
+    "tests/ux",
+    "playwright.config.ts"
   ]
 }

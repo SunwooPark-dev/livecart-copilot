@@ -2,7 +2,11 @@
 
 Engine: `livecart-engine-v1.1.1`. Fixture: canonical L01–L10 in `app/src/fixtures/synthetic-fixtures.ts`.
 
-**Evidence run.** 2026-11-27 12:03:45 America/Los_Angeles. Command: `npx vitest run tests/spec-v111-fe.test.ts tests/spec-v111-st-tx-se.test.ts`. Result: **79 passed / 0 failed** (78 Section 15 IDs plus one supporting fee-selection check). Playwright was not installed or run, so all UX IDs are **NOT_RUN**.
+**Evidence run.** 2026-11-27 12:33 PT America/Los_Angeles.
+
+- Domain: `npx vitest run tests/spec-v111-fe.test.ts tests/spec-v111-st-tx-se.test.ts` at 12:22:38 PT — **85 passed / 0 failed** (78 Section 15 IDs + 1 supporting fee-selection check + 6 G1 open-item tests).
+- UX: `CI=1 npx playwright test` at 390×844 Chromium — **10 passed / 0 failed**. Screenshots in `docs/ux-evidence/TEST-UX-001` … `TEST-UX-010`.
+- Earlier 별오 confirmation: 79/79 at 12:04 PT (before the 6 extra G1 tests).
 
 Statuses used: PASS, FAIL, BLOCKED, NOT_RUN. A test that was not run is never a PASS.
 
@@ -104,37 +108,37 @@ Statuses used: PASS, FAIL, BLOCKED, NOT_RUN. A test that was not run is never a 
 | TEST-SE-011 | PASS | Viewer cannot checkPlan; can read synthetic fee profiles |
 | TEST-SE-012 | PASS | Lot with a foreign workspace_id is rejected on save |
 
-## TEST-UX-001 … TEST-UX-010 — all NOT_RUN
+## TEST-UX-001 … TEST-UX-010 — all PASS
 
-Playwright at 390px was not executed in this run (Playwright/Chromium not in the app devDependencies; UI is not yet wired to the v1.1.1 domain). These must not be counted as PASS.
+Playwright Chromium, viewport 390×844. Command: `CI=1 npx playwright test`. Screenshots: `docs/ux-evidence/`.
 
-| ID | Result | Intended check (not executed) |
+| ID | Result | Evidence |
 |---|---|---|
-| TEST-UX-001 | NOT_RUN | At break-even visually distinct from profitable |
-| TEST-UX-002 | NOT_RUN | Plan revision and status visible |
-| TEST-UX-003 | NOT_RUN | Show Card largest text is the safe floor |
-| TEST-UX-004 | NOT_RUN | Session and snapshot ids on the Show Card |
-| TEST-UX-005 | NOT_RUN | Tap targets ≥ 44px |
-| TEST-UX-006 | NOT_RUN | Sticky CTA; sold vs unsold |
-| TEST-UX-007 | NOT_RUN | Core journey at 390px (Boots $59, Tote $12, verify, card) |
-| TEST-UX-008 | NOT_RUN | No horizontal overflow / focus restore / semantic tables at 390px |
-| TEST-UX-009 | NOT_RUN | Loss confirmation bound to server-issued id, price, snapshot, versions |
-| TEST-UX-010 | NOT_RUN | Save states; unconfirmed sale never shown as saved; Owner-only UI |
+| TEST-UX-001 | PASS | After the official journey, planner shows one "At break-even" chip (Boots) and nine "Costs covered" chips, with distinct computed colors. `docs/ux-evidence/TEST-UX-001-status-chips.png` |
+| TEST-UX-002 | PASS | Show Card eyebrow includes VERIFIED and `rev N`. `docs/ux-evidence/TEST-UX-002-revision-status.png` |
+| TEST-UX-003 | PASS | Largest visible `font-size` is `[data-testid=floor-hero]`. `docs/ux-evidence/TEST-UX-003-floor-hero.png` |
+| TEST-UX-004 | PASS | Session id and snapshot id are visible on the card. `docs/ux-evidence/TEST-UX-004-ids.png` |
+| TEST-UX-005 | PASS | Visible `button`, `.btn`, and `a.nav` boxes are ≥ 44×44. `docs/ux-evidence/TEST-UX-005-tap-targets.png` |
+| TEST-UX-006 | PASS | `.card-cta` is `position: sticky`; Sold records "Synthetic sale recorded" and auto-advances to Boots. `docs/ux-evidence/TEST-UX-006-sticky-sold.png` |
+| TEST-UX-007 | PASS | Planner → Review issues → Boots set to floor $59 → Tote cost $12 → Verify → Show Card. `docs/ux-evidence/TEST-UX-007-show-card.png` |
+| TEST-UX-008 | PASS | `documentElement.scrollWidth` stays within 390px; planner uses `table.data-table`. `docs/ux-evidence/TEST-UX-008-planner-table.png` |
+| TEST-UX-009 | PASS | Selling Jacket at $20 is blocked until the loss acknowledgement is checked; then a server-issued confirmation id is consumed. `docs/ux-evidence/TEST-UX-009-loss-confirm.png` |
+| TEST-UX-010 | PASS | Owner badge and Undo are visible in the top bar at 390px. `docs/ux-evidence/TEST-UX-010-owner-undo.png` |
 
 ## Totals
 
-- PASS: 78
+- PASS: 88
 - FAIL: 0
 - BLOCKED: 0
-- NOT_RUN: 10 (all TEST-UX-*)
+- NOT_RUN: 0
 - Total IDs: 88
 
 ## Tasks
 
 | Task | Notes |
 |---|---|
-| TASK-G0 | Done. Freeze recorded in `G0_APPROVAL.md` (2026-11-27 PT). Condensed canonical spec sha256 `4e25fd00cbd8922156cbcef568d18859575137417a520e2ff876169f4283cd56`. |
-| TASK-G1-DOMAIN | In progress / core done: BigInt fees, EvaluationResult, plan/session/sales, memory adapter, SHA-256 hash, roles test adapter. Remaining G1 polish: server-issued loss-confirmation ids with 5-minute TTL, per-workspace write lock queue, PlanCheck / FeeRuleReviewEvent / InventoryMovement persistence, GET /operations/{type}/{key}, no-TTL idempotency cleanup, UI Owner-only wiring. |
-| TASK-G2-UI | Not started against this domain. |
-| TASK-G4-DEPLOY | Hackathon override stands: previous production demo remains live; this domain work is not deployed yet. |
+| TASK-G0 | Done. Freeze recorded in `G0_APPROVAL.md` (2026-11-27 PT). Condensed spec sha256 `4e25fd00cbd8922156cbcef568d18859575137417a520e2ff876169f4283cd56`. The verbatim original ("G0 개발 명세 보정판") was not recoverable from this executor's transcripts; see G0_APPROVAL.md. |
+| TASK-G1-DOMAIN | Done. Loss-confirmation ids (5-minute Clock TTL), per-workspace serialized `locked()` writes, PlanCheck / FeeRuleReviewEvent / InventoryMovement persistence, `getOperationByTypeAndKey`, no-TTL idempotency. |
+| TASK-G2-UI | Done. LiveCart UI (never ShowCart) wired to `LiveCartService` + `LocalStorageAdapter` (in-memory + IndexedDB backup because reCAPTCHA Enterprise was observed calling `localStorage.clear()`). Owner-only chrome, P1 UX items, Carbon proxy + fallback kept. |
+| TASK-G4-DEPLOY | Pending at time of this docs update; production SHA and URL will be recorded after the deploy verification. |
 

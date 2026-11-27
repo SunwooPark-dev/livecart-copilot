@@ -1,8 +1,12 @@
 import type {
   AuditEvent,
+  FeeRuleReviewEvent,
   IdempotencyRecord,
+  InventoryMovement,
+  LossConfirmation,
   LotOutcome,
   OperationRecord,
+  PlanCheck,
   PlanSnapshot,
   Product,
   SaleRecord,
@@ -24,6 +28,10 @@ export type WorkspaceData = {
   operations: OperationRecord[];
   audit: AuditEvent[];
   feeProfiles: FeeRuleVersion[];
+  planChecks: PlanCheck[];
+  feeRuleReviews: FeeRuleReviewEvent[];
+  inventoryMovements: InventoryMovement[];
+  lossConfirmations: LossConfirmation[];
 };
 
 export function emptyData(): WorkspaceData {
@@ -39,6 +47,10 @@ export function emptyData(): WorkspaceData {
     operations: [],
     audit: [],
     feeProfiles: [],
+    planChecks: [],
+    feeRuleReviews: [],
+    inventoryMovements: [],
+    lossConfirmations: [],
   };
 }
 
@@ -48,4 +60,16 @@ export interface StorageAdapter {
   save(workspace_id: string, data: WorkspaceData): Promise<void>;
   /** Test hook: next save throws, used to assert rollback. */
   failNextSave?(reason?: string): void;
+  /** Serialize writes for one workspace, following WRITE_LOCK_ORDER. */
+  locked<T>(workspace_id: string, fn: (tx: StorageAdapter) => Promise<T> | T): Promise<T>;
+}
+
+export function normalizeWorkspace(data: WorkspaceData): WorkspaceData {
+  return {
+    ...data,
+    planChecks: data.planChecks ?? [],
+    feeRuleReviews: data.feeRuleReviews ?? [],
+    inventoryMovements: data.inventoryMovements ?? [],
+    lossConfirmations: data.lossConfirmations ?? [],
+  };
 }

@@ -6,7 +6,7 @@ function esc(text: string): string {
   return text.replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)");
 }
 
-function wrap(lines: string[], pageHeight = 720): string[][] {
+function wrap(lines: string[]): string[][] {
   const pages: string[][] = [];
   for (const line of lines) {
     if (!pages.length || pages[pages.length - 1].length >= 48) pages.push([]);
@@ -51,7 +51,6 @@ function encodePdf(pages: string[][], watermark: string): Uint8Array {
   const pageIds: number[] = [];
   const contentIds: number[] = [];
   // We'll assign ids after we know counts: 1 catalog, 2 pages, then pages and contents and font
-  const fontIdPlaceholder = 0;
   const pageCount = pages.length;
   const firstPageId = 3;
   const fontId = firstPageId + pageCount * 2;

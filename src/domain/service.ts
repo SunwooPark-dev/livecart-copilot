@@ -9,11 +9,13 @@ import {
 import type { StorageAdapter, WorkspaceData } from "../storage/adapter";
 import { evaluateLot, type EvaluationResult } from "./evaluate";
 import { DomainError, ErrorCode } from "./errors";
-import { SAMPLE_FEES_V1, feeRuleApplicable, type FeeRuleVersion } from "./fees";
+import { SAMPLE_FEES_V1, feeRuleApplicable, systemClock, type Clock, type FeeRuleVersion } from "./fees";
 import { computePlanHash, type HashLot } from "./hash";
 import { assertCan, type Permission } from "./roles";
 import type {
   Actor,
+  InventoryMovement,
+  LossConfirmation,
   LotOutcome,
   PlanSnapshot,
   Product,
@@ -23,11 +25,12 @@ import type {
   ShowLot,
   ShowSession,
 } from "./types";
+import { LOSS_CONFIRM_TTL_MS, WRITE_LOCK_ORDER } from "./types";
 
-export const IDEMPOTENCY_TTL_MS = 24 * 60 * 60 * 1000;
+export const IDEMPOTENCY_TTL_MS = null; // MVP: no TTL
 
-function nowIso(): string {
-  return new Date().toISOString();
+function nowIso(clock: Clock): string {
+  return clock.now().toISOString();
 }
 
 function newId(prefix: string): string {
@@ -154,18 +157,39 @@ export function seedWorkspaceData(workspace_id = FIXTURE_WORKSPACE_ID): Workspac
     operations: [],
     audit: [],
     feeProfiles: [fee_rule],
+    planChecks: [],
+    feeRuleReviews: [
+      {
+        workspace_id,
+        id: "fre-sample-fees-v1",
+        fee_rule_id: fee_rule.id,
+        status: "SYNTHETIC_TEST_ONLY",
+        actor: "system",
+        at: FIXTURE_SCHEDULED_AT,
+        note: "Canonical synthetic fixture rule",
+      },
+    ],
+    inventoryMovements: [],
+    lossConfirmations: [],
   };
   show.plan_hash = currentHash(data, show);
   return data;
 }
 
-export type LossConfirm = { price: number; snapshot_id: string };
+export type LossConfirm = { confirmation_id?: string; price?: number; snapshot_id?: string };
 
 export class LiveCartService {
-  constructor(private readonly adapter: StorageAdapter) {}
+  constructor(
+    private readonly adapter: StorageAdapter,
+    private readonly clock: Clock = systemClock,
+  ) {}
 
   async seed(workspace_id = FIXTURE_WORKSPACE_ID): Promise<void> {
     await this.adapter.save(workspace_id, seedWorkspaceData(workspace_id));
+  }
+
+  async restore(workspace_id: string, data: WorkspaceData): Promise<void> {
+    await this.adapter.save(workspace_id, data);
   }
 
   async load(workspace_id: string): Promise<WorkspaceData> {
@@ -175,12 +199,14 @@ export class LiveCartService {
   async withWrite<T>(workspace_id: string, actor: Actor, permission: Permission, fn: (data: WorkspaceData) => T): Promise<T> {
     assertWorkspaceActor(actor, workspace_id);
     assertCan(actor, permission);
-    return this.adapter.withTransaction(async () => {
-      const data = await this.adapter.load(workspace_id);
+    void WRITE_LOCK_ORDER;
+    const run = async (tx: StorageAdapter) => {
+      const data = await tx.load(workspace_id);
       const result = fn(data);
-      await this.adapter.save(workspace_id, data);
+      await tx.save(workspace_id, data);
       return result;
-    });
+    };
+    return this.adapter.locked(workspace_id, run);
   }
 
   evaluateShow(data: WorkspaceData, showId: string): EvaluationResult[] {
@@ -203,7 +229,17 @@ export class LiveCartService {
       show.plan_hash = hash;
       show.last_checked_hash = hash;
       show.plan_state = "CHECKED";
-      audit(data, actor, "check_plan", { showId, hash });
+      const issues = includedLots(data, showId).flatMap((lot) => evalLot(show, lot).issues);
+      data.planChecks.push({
+        workspace_id: actor.workspace_id,
+        id: newId("chk"),
+        show_id: showId,
+        hash,
+        checked_at: nowIso(this.clock),
+        actor: actor.user_id,
+        issues,
+      });
+      audit(data, actor, "check_plan", { showId, hash }, this.clock);
       return data;
     });
   }
@@ -231,7 +267,7 @@ export class LiveCartService {
         id: newId("snap"),
         show_id: showId,
         hash,
-        created_at: nowIso(),
+        created_at: nowIso(this.clock),
         fee_rule: structuredClone(show.fee_rule),
         lots: rows.map((lot) => ({
           workspace_id: actor.workspace_id,
@@ -254,7 +290,7 @@ export class LiveCartService {
       show.plan_state = "VERIFIED";
       show.plan_hash = hash;
       show.last_verified_snapshot_id = snapshot.id;
-      audit(data, actor, "verify_plan", { showId, snapshotId: snapshot.id });
+      audit(data, actor, "verify_plan", { showId, snapshotId: snapshot.id }, this.clock);
       return snapshot;
     });
   }
@@ -351,7 +387,7 @@ export class LiveCartService {
         show_id: showId,
         state: "IN_PROGRESS",
         snapshot_id: show.last_verified_snapshot_id,
-        started_at: nowIso(),
+        started_at: nowIso(this.clock),
         inventory: Object.fromEntries(includedLots(data, showId).map((lot) => [lot.id, lot.qty])),
       };
       data.sessions.push(session);
@@ -364,7 +400,7 @@ export class LiveCartService {
           version: 1,
         });
       }
-      audit(data, actor, "start_session", { sessionId: session.id });
+      audit(data, actor, "start_session", { sessionId: session.id }, this.clock);
       return session;
     });
   }
@@ -469,11 +505,7 @@ export class LiveCartService {
         scheduled_at: show.scheduled_at,
       });
       if (soldEval.eligibility.requiresLossConfirm) {
-        const confirm = input.confirmLoss;
-        if (!confirm) throw new DomainError(ErrorCode.LOSS_CONFIRMATION_REQUIRED, "Selling strictly below BEP requires confirmLoss");
-        if (confirm.price !== price || confirm.snapshot_id !== session.snapshot_id) {
-          throw new DomainError(ErrorCode.LOSS_CONFIRMATION_MISMATCH, "Loss confirmation must match the price and snapshot");
-        }
+        this.consumeLossConfirmation(data, actor, session, lot, outcome, price, input.confirmLoss ?? null);
       }
       const saleQty = input.qty ?? lot.qty;
       if (!Number.isSafeInteger(saleQty) || saleQty <= 0) throw new DomainError(ErrorCode.QTY_INVALID, "Sale qty must be a positive integer");
@@ -498,10 +530,11 @@ export class LiveCartService {
         reason: null,
         current_record_id: null,
         expectedOutcomeVersion: outcome.version,
-        recorded_at: nowIso(),
+        recorded_at: nowIso(this.clock),
       };
       data.sales.push(record);
       session.inventory[showLotId] = available - saleQty;
+      moveInventory(data, actor, sessionId, showLotId, "SALE_DEBIT", saleQty, record.id, this.clock);
       outcome.state = session.inventory[showLotId] === 0 ? "SOLD" : "PENDING";
       outcome.version += 1;
       ev.eligibility.canSell;
@@ -541,7 +574,7 @@ export class LiveCartService {
         actor: actor.user_id,
         reason: input.reason,
         expectedOutcomeVersion: input.expectedOutcomeVersion,
-        recorded_at: nowIso(),
+        recorded_at: nowIso(this.clock),
         recorded_price: input.price ?? current.recorded_price,
         confirmed_profit: null,
       };
@@ -558,6 +591,7 @@ export class LiveCartService {
         if (outcome.state === "VOIDED") throw new DomainError(ErrorCode.LOT_VOIDED, "A voided lot never returns to sold");
         session.inventory[current.show_lot_id] = (session.inventory[current.show_lot_id] ?? 0) + current.qty;
         outcome.state = "VOIDED";
+        moveInventory(data, actor, current.session_id, current.show_lot_id, "VOID_RESTORE", current.qty, record.id, this.clock);
       }
       data.sales.push(record);
       outcome.version += 1;
@@ -591,6 +625,99 @@ export class LiveCartService {
     assertCan(actor, "read");
     const data = await this.adapter.load(actor.workspace_id);
     return data.operations.find((row) => row.id === operationId) ?? null;
+  }
+
+  /** Domain equivalent of GET /operations/{type}/{key}. */
+  async getOperationByTypeAndKey(actor: Actor, type: string, key: string) {
+    assertCan(actor, "read");
+    const data = await this.adapter.load(actor.workspace_id);
+    const rec = data.idempotency.find(
+      (row) => row.workspace_id === actor.workspace_id && row.user_id === actor.user_id && row.operation === type && row.key === key,
+    );
+    if (!rec) return null;
+    if (rec.access_revoked) throw new DomainError(ErrorCode.ACCESS_REVOKED, "Replay blocked after access was revoked");
+    if (rec.status === "in_flight") throw new DomainError(ErrorCode.REQUEST_IN_PROGRESS, "A matching request is already in flight");
+    return { type, key, operation_id: rec.operation_id, status: rec.status, result: rec.result, fingerprint: rec.fingerprint };
+  }
+
+  async issueLossConfirmation(
+    actor: Actor,
+    sessionId: string,
+    showLotId: string,
+    price: number,
+  ): Promise<LossConfirmation> {
+    return this.withWrite(actor.workspace_id, actor, "record_sale", (data) => {
+      const session = mustSession(data, sessionId);
+      const show = mustShow(data, session.show_id);
+      const lot = mustLot(data, showLotId);
+      const outcome = data.outcomes.find((row) => row.session_id === sessionId && row.show_lot_id === showLotId);
+      if (!outcome) throw new DomainError(ErrorCode.NOT_FOUND, "Lot outcome missing");
+      const ev = evaluateLot({
+        cost_cents: lot.cost_snapshot,
+        other_cost_cents: lot.other_cost,
+        target_cents: price,
+        qty: lot.qty,
+        feeRule: show.fee_rule,
+        scheduled_at: show.scheduled_at,
+      });
+      if (!ev.eligibility.requiresLossConfirm) {
+        throw new DomainError(ErrorCode.INVALID_INPUT, "Loss confirmation is only issued when the price is strictly below BEP");
+      }
+      if (actor.role !== "Owner") {
+        throw new DomainError(ErrorCode.OBSERVED_EXCEPTION_FORBIDDEN, "Observed-exception sales are Owner-only");
+      }
+      const issued = nowIso(this.clock);
+      const expires = new Date(this.clock.now().getTime() + LOSS_CONFIRM_TTL_MS).toISOString();
+      const row: LossConfirmation = {
+        workspace_id: actor.workspace_id,
+        id: newId("loss"),
+        session_id: sessionId,
+        show_lot_id: showLotId,
+        price,
+        snapshot_id: session.snapshot_id,
+        plan_revision: show.revision,
+        outcome_version: outcome.version,
+        issued_at: issued,
+        expires_at: expires,
+        used: false,
+      };
+      data.lossConfirmations.push(row);
+      return row;
+    });
+  }
+
+  private consumeLossConfirmation(
+    data: WorkspaceData,
+    actor: Actor,
+    session: ShowSession,
+    lot: ShowLot,
+    outcome: LotOutcome,
+    price: number,
+    confirm: LossConfirm | null,
+  ): void {
+    if (!confirm || !confirm.confirmation_id) {
+      throw new DomainError(ErrorCode.LOSS_CONFIRMATION_REQUIRED, "Selling strictly below BEP requires a server-issued confirmation id");
+    }
+    const row = data.lossConfirmations.find((item) => item.id === confirm.confirmation_id);
+    if (!row) throw new DomainError(ErrorCode.LOSS_CONFIRMATION_REQUIRED, "Unknown loss confirmation id");
+    if (row.used) throw new DomainError(ErrorCode.LOSS_CONFIRMATION_MISMATCH, "Loss confirmation already used");
+    const now = this.clock.now().getTime();
+    if (now >= Date.parse(row.expires_at)) {
+      throw new DomainError(ErrorCode.LOSS_CONFIRMATION_EXPIRED, "Loss confirmation has expired");
+    }
+    const show = mustShow(data, session.show_id);
+    if (
+      row.workspace_id !== actor.workspace_id ||
+      row.session_id !== session.id ||
+      row.show_lot_id !== lot.id ||
+      row.price !== price ||
+      row.snapshot_id !== session.snapshot_id ||
+      row.plan_revision !== show.revision ||
+      row.outcome_version !== outcome.version
+    ) {
+      throw new DomainError(ErrorCode.LOSS_CONFIRMATION_MISMATCH, "Loss confirmation must match the price, snapshot, and versions");
+    }
+    row.used = true;
   }
 
   async listFeeProfiles(actor: Actor): Promise<FeeRuleVersion[]> {
@@ -635,8 +762,8 @@ export class LiveCartService {
   ): Promise<T> {
     assertWorkspaceActor(actor, actor.workspace_id);
     assertCan(actor, permission);
-    return this.adapter.withTransaction(async () => {
-      const data = await this.adapter.load(actor.workspace_id);
+    return this.adapter.locked(actor.workspace_id, async (tx) => {
+      const data = await tx.load(actor.workspace_id);
       const opId = newId("op");
       if (key) {
         const existing = data.idempotency.find(
@@ -645,18 +772,13 @@ export class LiveCartService {
         const fp = fingerprint(path, body);
         if (existing) {
           if (existing.access_revoked) throw new DomainError(ErrorCode.ACCESS_REVOKED, "Replay blocked after access was revoked");
-          if (existing.expires_at < Date.now()) {
-            // key expired: do not replay, but lot uniqueness still holds inside fn
-          } else if (existing.status === "in_flight") {
+          if (existing.status === "in_flight") {
             throw new DomainError(ErrorCode.REQUEST_IN_PROGRESS, "A matching request is already in flight");
-          } else if (existing.fingerprint !== fp) {
+          }
+          if (existing.fingerprint !== fp) {
             throw new DomainError(ErrorCode.IDEMPOTENCY_CONFLICT, "Same idempotency key with a different body");
-          } else {
-            return existing.result as T;
           }
-          if (existing.expires_at >= Date.now() && existing.status === "completed") {
-            return existing.result as T;
-          }
+          return existing.result as T;
         }
         data.idempotency.push({
           workspace_id: actor.workspace_id,
@@ -668,7 +790,7 @@ export class LiveCartService {
           status: "in_flight",
           result: null,
           operation_id: opId,
-          expires_at: Date.now() + IDEMPOTENCY_TTL_MS,
+          expires_at: Number.MAX_SAFE_INTEGER,
           access_revoked: false,
         });
         data.operations.push({
@@ -680,7 +802,7 @@ export class LiveCartService {
           result: null,
           created_at: Date.now(),
         });
-        await this.adapter.save(actor.workspace_id, data);
+        await tx.save(actor.workspace_id, data);
       }
       try {
         const result = fn(data);
@@ -696,7 +818,7 @@ export class LiveCartService {
             op.result = result;
           }
         }
-        await this.adapter.save(actor.workspace_id, data);
+        await tx.save(actor.workspace_id, data);
         return result;
       } catch (error) {
         throw error;
@@ -733,14 +855,37 @@ function bumpRevision(data: WorkspaceData, showId: string): void {
   refreshPlanState(show, data);
 }
 
-function audit(data: WorkspaceData, actor: Actor, action: string, payload: unknown): void {
+function audit(data: WorkspaceData, actor: Actor, action: string, payload: unknown, clock: Clock): void {
   data.audit.push({
     workspace_id: actor.workspace_id,
     id: newId("aud"),
-    at: nowIso(),
+    at: nowIso(clock),
     actor: actor.user_id,
     action,
     payload,
+  });
+}
+
+function moveInventory(
+  data: WorkspaceData,
+  actor: Actor,
+  session_id: string,
+  show_lot_id: string,
+  type: InventoryMovement["type"],
+  qty: number,
+  sale_record_id: string | null,
+  clock: Clock,
+): void {
+  data.inventoryMovements.push({
+    workspace_id: actor.workspace_id,
+    id: newId("inv"),
+    session_id,
+    show_lot_id,
+    type,
+    qty,
+    at: nowIso(clock),
+    actor: actor.user_id,
+    sale_record_id,
   });
 }
 

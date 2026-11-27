@@ -1,5 +1,10 @@
-import { createHash } from "node:crypto";
+import { sha256 } from "@noble/hashes/sha2.js";
+import { bytesToHex, utf8ToBytes } from "@noble/hashes/utils.js";
 import { ENGINE_VERSION, PLAN_HASH_SCHEMA } from "./money";
+
+export function sha256Hex(input: string): string {
+  return bytesToHex(sha256(utf8ToBytes(input)));
+}
 export function canonicalJson(value: unknown): string {
   if (value === null) return "null";
   if (typeof value === "number") {
@@ -72,5 +77,5 @@ export function planHashPayload(input: Omit<PlanHashInput, "schema_version" | "e
 
 export function computePlanHash(input: Omit<PlanHashInput, "schema_version" | "engine_version">): string {
   // SHA-256 over the frozen plan-hash-v1 canonical JSON (spec v1.1.1).
-  return createHash("sha256").update(canonicalJson(planHashPayload(input))).digest("hex");
+  return sha256Hex(canonicalJson(planHashPayload(input)));
 }

@@ -150,3 +150,67 @@ export type Actor = {
   user_id: string;
   role: Role;
 };
+
+
+export type PlanCheck = {
+  workspace_id: string;
+  id: string;
+  show_id: string;
+  hash: string;
+  checked_at: string;
+  actor: string;
+  issues: { code: string; message: string }[];
+};
+
+export type FeeRuleReviewEvent = {
+  workspace_id: string;
+  id: string;
+  fee_rule_id: string;
+  status: "SYNTHETIC_TEST_ONLY" | "UNVERIFIED" | "VERIFIED" | "REVOKED";
+  actor: string;
+  at: string;
+  note?: string;
+};
+
+export type InventoryMovement = {
+  workspace_id: string;
+  id: string;
+  session_id: string;
+  show_lot_id: string;
+  type: "SALE_DEBIT" | "VOID_RESTORE" | "MANUAL_ADJUSTMENT";
+  qty: number;
+  at: string;
+  actor: string;
+  sale_record_id: string | null;
+};
+
+export type LossConfirmation = {
+  workspace_id: string;
+  id: string;
+  session_id: string;
+  show_lot_id: string;
+  price: number;
+  snapshot_id: string;
+  plan_revision: number;
+  outcome_version: number;
+  issued_at: string;
+  expires_at: string;
+  used: boolean;
+};
+
+export const WRITE_LOCK_ORDER = [
+  "workspace",
+  "fee_rules",
+  "show_plan",
+  "products",
+  "lots",
+  "snapshots_checks",
+  "session",
+  "outcomes",
+  "inventory_movements",
+  "sale_records",
+  "idempotency_operations",
+  "audit",
+] as const;
+
+export const LOSS_CONFIRM_TTL_MS = 5 * 60 * 1000;
