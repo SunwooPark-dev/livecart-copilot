@@ -762,3 +762,46 @@ describe("G1 open items (loss confirm, locks, persistence, operations)", () => {
     expect(product?.row_version).toBeGreaterThanOrEqual(3);
   });
 });
+
+describe("catalog includeProduct", () => {
+  it("restores an excluded lot and adds a catalog product that is not yet in the show", async () => {
+    const { adapter, svc } = await boot();
+    await svc.patchLot(owner, "slot-10", { excluded: true });
+    const restored = await svc.includeProduct(owner, FIXTURE_SHOW_ID, "prod-10");
+    expect(restored.id).toBe("slot-10");
+    expect(restored.excluded).toBe(false);
+
+    const data = await svc.load(FIXTURE_WORKSPACE_ID);
+    data.products.push({
+      workspace_id: FIXTURE_WORKSPACE_ID,
+      id: "prod-11",
+      sku: "NEW-011",
+      name: "Canvas Cap",
+      category: "Hats",
+      default_cost: 800,
+      default_target: 2000,
+      default_other_cost: 0,
+      row_version: 1,
+    });
+    await adapter.save(FIXTURE_WORKSPACE_ID, data);
+
+    const created = await svc.includeProduct(owner, FIXTURE_SHOW_ID, "prod-11");
+    expect(created.product_id).toBe("prod-11");
+    expect(created.cost_snapshot).toBe(800);
+    expect(created.target).toBe(2000);
+    expect(created.excluded).toBe(false);
+    const afterAdd = await svc.load(FIXTURE_WORKSPACE_ID);
+    expect(afterAdd.lots.filter((row) => row.show_id === FIXTURE_SHOW_ID)).toHaveLength(11);
+
+    await svc.patchProduct(owner, "prod-11", { default_cost: 900, default_target: 2100 });
+    const frozen = (await svc.load(FIXTURE_WORKSPACE_ID)).lots.find((row) => row.id === created.id);
+    expect(frozen?.cost_snapshot).toBe(800);
+    expect(frozen?.target).toBe(2000);
+
+    const again = await svc.includeProduct(owner, FIXTURE_SHOW_ID, "prod-11");
+    expect(again.id).toBe(created.id);
+    await expect(svc.includeProduct(viewer, FIXTURE_SHOW_ID, "prod-11")).rejects.toMatchObject({
+      code: ErrorCode.FORBIDDEN,
+    });
+  });
+});

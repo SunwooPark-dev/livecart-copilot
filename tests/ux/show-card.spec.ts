@@ -5,9 +5,9 @@ import { fileURLToPath } from "node:url";
 
 const evidenceDir = join(fileURLToPath(new URL("../../docs/ux-evidence", import.meta.url)));
 
-async function shot(page: Page, name: string) {
+async function shot(page: Page, name: string, fullPage = true) {
   mkdirSync(evidenceDir, { recursive: true });
-  await page.screenshot({ path: join(evidenceDir, name), fullPage: true });
+  await page.screenshot({ path: join(evidenceDir, name), fullPage });
 }
 
 async function boot(page: Page, hash = "#/planner") {
@@ -47,15 +47,16 @@ async function completeCoreJourney(page: Page) {
 test.describe("TEST-UX Show Card and core flow at 390px", () => {
   test("TEST-UX-007 core journey reaches a verified Show Card", async ({ page }) => {
     await completeCoreJourney(page);
-    await shot(page, "TEST-UX-007-show-card.png");
     await expect(page.getByText("Do not sell below")).toBeVisible();
+    await expect(page.locator("#loss-ack-line")).toBeHidden();
+    await shot(page, "TEST-UX-007-show-card.png");
   });
 
   test("TEST-UX-001 At break-even is visually distinct from Costs covered", async ({ page }) => {
     await completeCoreJourney(page);
     await page.goto("/#/planner");
-    const even = page.locator(".chip.even", { hasText: "At break-even" });
-    const covered = page.locator(".chip.ok", { hasText: "Costs covered" });
+    const even = page.locator(".lot-card .chip.even", { hasText: "At break-even" });
+    const covered = page.locator(".lot-card .chip.ok", { hasText: "Costs covered" });
     await expect(even).toHaveCount(1);
     await expect(covered).toHaveCount(9);
     const evenColor = await even.evaluate((el) => getComputedStyle(el).color);
@@ -120,12 +121,29 @@ test.describe("TEST-UX Show Card and core flow at 390px", () => {
     await shot(page, "TEST-UX-006-sticky-sold.png");
   });
 
-  test("TEST-UX-008 No horizontal overflow and semantic tables at 390px", async ({ page }) => {
+  test("TEST-UX-008 No horizontal overflow and key columns stay in view at 390px", async ({ page }) => {
     await boot(page);
+    await expect(page.locator(".lot-card")).toHaveCount(10);
+    const first = page.locator(".lot-card").first();
+    await expect(first.locator("dt", { hasText: /^Cost$/ })).toBeVisible();
+    await expect(first.locator("dt", { hasText: /^Target$/ })).toBeVisible();
+    await expect(first.locator("dt", { hasText: /^Floor$/ })).toBeVisible();
+    await expect(first.locator("dt", { hasText: /^Status$/ })).toBeVisible();
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > 390 + 1);
     expect(overflow).toBeFalsy();
-    await expect(page.locator("table.data-table")).toBeVisible();
-    await shot(page, "TEST-UX-008-planner-table.png");
+    const clipped = await page.evaluate(() =>
+      [...document.querySelectorAll(".lot-card, .lot-card-grid dd")].some((el) => el.getBoundingClientRect().right > 390 + 1),
+    );
+    expect(clipped).toBeFalsy();
+    await shot(page, "TEST-UX-008-planner-table.png", false);
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    const lastCoveredByNav = await page.evaluate(() => {
+      const nav = document.querySelector(".bottomnav");
+      const last = [...document.querySelectorAll(".lot-card")].at(-1);
+      if (!nav || !last) return true;
+      return last.getBoundingClientRect().bottom > nav.getBoundingClientRect().top + 1;
+    });
+    expect(lastCoveredByNav, "fixed bottom nav covers the last planner card").toBeFalsy();
   });
 
   test("TEST-UX-009 Loss confirmation is required for a below-floor price", async ({ page }) => {
@@ -137,6 +155,18 @@ test.describe("TEST-UX Show Card and core flow at 390px", () => {
     await page.getByRole("button", { name: "Sold" }).click();
     await expect(page.getByText("Synthetic sale recorded.")).toBeVisible();
     await shot(page, "TEST-UX-009-loss-confirm.png");
+  });
+
+  test("loss acknowledgement appears only when the sale price is strictly below the floor", async ({ page }) => {
+    await completeCoreJourney(page);
+    const ack = page.locator("#loss-ack-line");
+    const price = page.locator("#sale-price");
+    await expect(price).toHaveValue("59.00");
+    await expect(ack).toBeHidden();
+    await price.fill("32.00");
+    await expect(ack).toBeHidden();
+    await price.fill("31.99");
+    await expect(ack).toBeVisible();
   });
 
   test("TEST-UX-010 Owner-only chrome and undo are present; unconfirmed sale is not marked sold", async ({ page }) => {

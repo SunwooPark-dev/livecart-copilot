@@ -122,6 +122,29 @@ export function goto(screen: Screen): void {
   }
 }
 
+
+function currentSalePrice(lot: ShowLot): number | null {
+  const raw = ui.salePrice || (lot.target === null ? "" : (lot.target / 100).toFixed(2));
+  if (!raw.trim()) return null;
+  const parsed = parseMoney(raw);
+  if (parsed === null || Number.isNaN(parsed)) return null;
+  return parsed;
+}
+
+function saleNeedsLossAck(lot: ShowLot): boolean {
+  const price = currentSalePrice(lot);
+  if (price === null) return false;
+  const ev = evaluateLot({
+    cost_cents: lot.cost_snapshot,
+    other_cost_cents: lot.other_cost,
+    target_cents: price,
+    qty: lot.qty,
+    feeRule: show().fee_rule,
+    scheduled_at: show().scheduled_at,
+  });
+  return ev.eligibility.requiresLossConfirm;
+}
+
 function parseRoute(): Screen {
   const raw = location.hash.replace(/^#/, "") || "/";
   return ROUTES[raw] ?? "planner";
@@ -313,16 +336,15 @@ function renderProducts(): string {
 
 function renderPlanner(): string {
   const filterOn = Boolean(ui.query.trim() || ui.riskOnly);
-  const rows = visibleLots()
+  const lots = visibleLots();
+  const rows = lots
     .map((lot) => {
       const ev = evalFor(lot);
       const meta = productName(lot.product_id);
-      const disableReorder = "";
       return `<tr data-lot="${escapeHtml(lot.id)}">
         <td>
           <button class="btn btn-reorder" data-action="up" data-id="${escapeHtml(lot.id)}" type="button" aria-label="Move up">↑</button>
           <button class="btn btn-reorder" data-action="down" data-id="${escapeHtml(lot.id)}" type="button" aria-label="Move down">↓</button>
-          ${disableReorder}
         </td>
         <td>${escapeHtml(meta.name)}<br><small>${escapeHtml(meta.sku)}</small></td>
         <td>${moneyField(`lot-cost-${lot.id}`, lot.cost_snapshot, "Show cost")}</td>
@@ -332,6 +354,29 @@ function renderPlanner(): string {
         <td>${pill(ev)}</td>
         <td><button class="btn" data-action="exclude" data-id="${escapeHtml(lot.id)}" type="button">Exclude</button></td>
       </tr>`;
+    })
+    .join("");
+  const cards = lots
+    .map((lot) => {
+      const ev = evalFor(lot);
+      const meta = productName(lot.product_id);
+      return `<article class="lot-card panel" data-lot="${escapeHtml(lot.id)}">
+        <header class="lot-card-head">
+          <div class="lot-card-order">
+            <button class="btn btn-reorder" data-action="up" data-id="${escapeHtml(lot.id)}" type="button" aria-label="Move up">↑</button>
+            <button class="btn btn-reorder" data-action="down" data-id="${escapeHtml(lot.id)}" type="button" aria-label="Move down">↓</button>
+          </div>
+          <div class="lot-card-title"><b>${escapeHtml(meta.name)}</b><small>${escapeHtml(meta.sku)}</small></div>
+          ${pill(ev)}
+          <button class="btn" data-action="exclude" data-id="${escapeHtml(lot.id)}" type="button">Exclude</button>
+        </header>
+        <dl class="lot-card-grid">
+          <div><dt>Cost</dt><dd>${moneyField(`m-lot-cost-${lot.id}`, lot.cost_snapshot, "Show cost")}</dd></div>
+          <div><dt>Target</dt><dd>${moneyField(`m-lot-target-${lot.id}`, lot.target, "Show target")}</dd></div>
+          <div><dt>Floor</dt><dd>${ev.floor_cents === null ? "—" : formatCents(ev.floor_cents)}</dd></div>
+          <div><dt>Status</dt><dd>${escapeHtml(statusLabel(ev))}</dd></div>
+        </dl>
+      </article>`;
     })
     .join("");
   return heading(
@@ -345,7 +390,8 @@ function renderPlanner(): string {
     + (filterOn ? `<p class="notice banner warn">A filter is on. Reorder only swaps visible lots.</p>` : "")
     + `<div class="toolbar"><input class="input" id="search" placeholder="Search lots or SKU" value="${escapeHtml(ui.query)}">
         <button class="btn ${ui.riskOnly ? "primary" : ""}" data-action="toggle-risk" type="button">Needs attention</button></div>
-      <section class="panel"><div class="data-table-wrap"><table class="data-table"><thead><tr><th>Order</th><th>Lot</th><th>Cost</th><th>Target</th><th>Floor</th><th>Profit</th><th>Status</th><th></th></tr></thead><tbody>${rows}</tbody></table></div></section>`;
+      <section class="panel planner-desktop"><div class="data-table-wrap"><table class="data-table"><thead><tr><th>Order</th><th>Lot</th><th>Cost</th><th>Target</th><th>Floor</th><th>Profit</th><th>Status</th><th></th></tr></thead><tbody>${rows}</tbody></table></div></section>
+      <section class="lot-cards" aria-label="Show lots">${cards}</section>`;
 }
 
 function renderProfitCheck(): string {
@@ -412,7 +458,7 @@ function renderShowCard(): string {
     <p class="tiny muted">Session ${escapeHtml(sessionRow?.id ?? "not started")} · Snapshot ${escapeHtml(snapshotId)}</p>
     ${nextBlock}
     <label class="field">Sale price <input class="input" id="sale-price" inputmode="decimal" value="${escapeHtml(ui.salePrice || (lot.target === null ? "" : (lot.target / 100).toFixed(2)))}"></label>
-    <label class="checkline" id="loss-ack-line"><input id="loss-ack" type="checkbox"> I acknowledge this simulated sale is below break-even. The confirmation is bound to this price and snapshot.</label>
+    <label class="checkline" id="loss-ack-line"${saleNeedsLossAck(lot) ? "" : " hidden"}><input id="loss-ack" type="checkbox"> I acknowledge this simulated sale is below break-even. The confirmation is bound to this price and snapshot.</label>
     <div class="card-cta">
       <button class="btn" data-action="prev-lot" type="button">Back</button>
       <button class="btn" data-action="skip-lot" type="button" ${sold || skipped ? "disabled" : ""}>Skip</button>
@@ -512,10 +558,14 @@ function bind(): void {
   });
 
   root.querySelectorAll("[data-action='include-product']").forEach((btn) => {
-    btn.addEventListener("click", () => void mutate(async () => {
-      // include is not on service; add a lot copy from product defaults via patch if exists
-      ui.notice = "Include from the catalog is not wired for lots already omitted; use Planner exclude/restore in a later pass.";
-    }));
+    btn.addEventListener("click", () => {
+      const id = (btn as HTMLElement).dataset.id ?? "";
+      const meta = workspace.products.find((row) => row.id === id);
+      void mutate(
+        () => svc.includeProduct(OWNER, show().id, id),
+        `${meta?.name ?? id} included in the show from the catalog.`,
+      );
+    });
   });
   root.querySelectorAll("[data-action='exclude']").forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -555,6 +605,9 @@ function bind(): void {
   const sale = root.querySelector<HTMLInputElement>("#sale-price");
   sale?.addEventListener("input", () => {
     ui.salePrice = sale.value;
+    const lot = includedLots()[ui.cardIndex];
+    const line = root.querySelector<HTMLElement>("#loss-ack-line");
+    if (lot && line) line.hidden = !saleNeedsLossAck(lot);
   });
 
   const end = root.querySelector<HTMLButtonElement>("#end-show");
@@ -611,10 +664,11 @@ async function commitMoney(input: HTMLInputElement): Promise<void> {
     await mutate(() => svc.patchProduct(OWNER, input.id.slice(5), { default_cost: value }), "Library cost saved.");
   } else if (input.id.startsWith("target-")) {
     await mutate(() => svc.patchProduct(OWNER, input.id.slice(7), { default_target: value }), "Library target saved. Existing show lots were not changed.");
-  } else if (input.id.startsWith("lot-cost-")) {
-    await mutate(() => svc.patchLot(OWNER, input.id.slice(9), { cost_snapshot: value }), "Show lot cost updated.");
-  } else if (input.id.startsWith("lot-target-") || input.id.startsWith("fix-target-")) {
-    const id = input.id.startsWith("lot-target-") ? input.id.slice(11) : input.id.slice(11);
+  } else if (input.id.startsWith("lot-cost-") || input.id.startsWith("m-lot-cost-")) {
+    const id = input.id.startsWith("m-lot-cost-") ? input.id.slice(11) : input.id.slice(9);
+    await mutate(() => svc.patchLot(OWNER, id, { cost_snapshot: value }), "Show lot cost updated.");
+  } else if (input.id.startsWith("lot-target-") || input.id.startsWith("m-lot-target-") || input.id.startsWith("fix-target-")) {
+    const id = input.id.startsWith("m-lot-target-") ? input.id.slice(13) : input.id.slice(11);
     await mutate(() => svc.patchLot(OWNER, id, { target: value }), "Show lot target updated.");
   } else if (input.id.startsWith("fix-cost-")) {
     await mutate(() => svc.patchLot(OWNER, input.id.slice(9), { cost_snapshot: value }), "Show lot cost updated.");

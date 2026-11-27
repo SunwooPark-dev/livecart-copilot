@@ -367,6 +367,45 @@ export class LiveCartService {
     });
   }
 
+  async includeProduct(actor: Actor, showId: string, productId: string): Promise<ShowLot> {
+    return this.withWrite(actor.workspace_id, actor, "write_plan", (data) => {
+      mustShow(data, showId);
+      const product = data.products.find((row) => row.id === productId);
+      if (!product) throw new DomainError(ErrorCode.NOT_FOUND, "Product not found");
+      const existing = data.lots.find((row) => row.show_id === showId && row.product_id === productId);
+      if (existing) {
+        this.assertUnsoldEditable(data, existing.id);
+        if (!existing.excluded) return existing;
+        existing.excluded = false;
+        bumpRevision(data, showId);
+        audit(data, actor, "include_product", { showId, productId, lotId: existing.id, restored: true }, this.clock);
+        return existing;
+      }
+      const active = data.sessions.find((row) => isActive(row.state));
+      if (active && active.state !== "PAUSED") {
+        throw new DomainError(ErrorCode.SESSION_NOT_PAUSED, "Editing during a live session requires PAUSED");
+      }
+      const position = data.lots.filter((row) => row.show_id === showId).reduce((max, row) => Math.max(max, row.position), -1) + 1;
+      const lot: ShowLot = {
+        workspace_id: actor.workspace_id,
+        id: newId("slot"),
+        show_id: showId,
+        product_id: productId,
+        cost_snapshot: product.default_cost,
+        other_cost: product.default_other_cost,
+        total_cost: totalCost(product.default_cost, 1),
+        target: product.default_target,
+        position,
+        qty: 1,
+        excluded: false,
+      };
+      data.lots.push(lot);
+      bumpRevision(data, showId);
+      audit(data, actor, "include_product", { showId, productId, lotId: lot.id, restored: false }, this.clock);
+      return lot;
+    });
+  }
+
   async startSession(actor: Actor, showId: string): Promise<ShowSession> {
     return this.withWrite(actor.workspace_id, actor, "start_session", (data) => {
       const show = mustShow(data, showId);

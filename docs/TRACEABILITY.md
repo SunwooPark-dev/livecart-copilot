@@ -2,11 +2,11 @@
 
 Engine: `livecart-engine-v1.1.1`. Fixture: canonical L01–L10 in `app/src/fixtures/synthetic-fixtures.ts`.
 
-**Evidence run.** 2026-11-27 12:33 PT America/Los_Angeles.
+**Evidence run.** 2026-11-27 12:42 PT America/Los_Angeles (red-team follow-up).
 
-- Domain: `npx vitest run tests/spec-v111-fe.test.ts tests/spec-v111-st-tx-se.test.ts` at 12:22:38 PT — **85 passed / 0 failed** (78 Section 15 IDs + 1 supporting fee-selection check + 6 G1 open-item tests).
-- UX: `CI=1 npx playwright test` at 390×844 Chromium — **10 passed / 0 failed**. Screenshots in `docs/ux-evidence/TEST-UX-001` … `TEST-UX-010`.
-- Earlier 별오 confirmation: 79/79 at 12:04 PT (before the 6 extra G1 tests).
+- Full domain: `npx vitest run` at 12:42:00 PT — **178 passed / 0 failed** (previous 177 plus `includeProduct`).
+- UX: `CI=1 npx playwright test` at 390×844 Chromium — **11 passed / 0 failed** (official TEST-UX-001..010 plus a new test that the loss-acknowledgement checkbox is hidden at and above the floor, and shown only strictly below BEP). Fresh screenshots in `docs/ux-evidence/`, including TEST-UX-007 and TEST-UX-008.
+- Official 88 IDs remain PASS. 별오 also confirmed 177/177 earlier at 12:38 PT, before this includeProduct test was added.
 
 Statuses used: PASS, FAIL, BLOCKED, NOT_RUN. A test that was not run is never a PASS.
 
@@ -120,9 +120,9 @@ Playwright Chromium, viewport 390×844. Command: `CI=1 npx playwright test`. Scr
 | TEST-UX-004 | PASS | Session id and snapshot id are visible on the card. `docs/ux-evidence/TEST-UX-004-ids.png` |
 | TEST-UX-005 | PASS | Visible `button`, `.btn`, and `a.nav` boxes are ≥ 44×44. `docs/ux-evidence/TEST-UX-005-tap-targets.png` |
 | TEST-UX-006 | PASS | `.card-cta` is `position: sticky`; Sold records "Synthetic sale recorded" and auto-advances to Boots. `docs/ux-evidence/TEST-UX-006-sticky-sold.png` |
-| TEST-UX-007 | PASS | Planner → Review issues → Boots set to floor $59 → Tote cost $12 → Verify → Show Card. `docs/ux-evidence/TEST-UX-007-show-card.png` |
-| TEST-UX-008 | PASS | `documentElement.scrollWidth` stays within 390px; planner uses `table.data-table`. `docs/ux-evidence/TEST-UX-008-planner-table.png` |
-| TEST-UX-009 | PASS | Selling Jacket at $20 is blocked until the loss acknowledgement is checked; then a server-issued confirmation id is consumed. `docs/ux-evidence/TEST-UX-009-loss-confirm.png` |
+| TEST-UX-007 | PASS | Official journey to a verified Show Card. Loss-ack is hidden at the default $59.00 sale price (floor $32.00). Recaptured 12:42 PT. `docs/ux-evidence/TEST-UX-007-show-card.png` |
+| TEST-UX-008 | PASS | At 390px the planner uses compact lot cards (cost, target, floor, status) with no horizontal clipping; bottom padding keeps the last card above the fixed nav. Viewport recapture 12:42 PT. `docs/ux-evidence/TEST-UX-008-planner-table.png` |
+| TEST-UX-009 | PASS | Selling Jacket at $20 is blocked until the loss acknowledgement is checked; then a server-issued confirmation id is consumed. A companion test asserts the checkbox is hidden at $59.00 and at exactly $32.00, and visible at $31.99. `docs/ux-evidence/TEST-UX-009-loss-confirm.png` |
 | TEST-UX-010 | PASS | Owner badge and Undo are visible in the top bar at 390px. `docs/ux-evidence/TEST-UX-010-owner-undo.png` |
 
 ## Totals
@@ -137,7 +137,7 @@ Playwright Chromium, viewport 390×844. Command: `CI=1 npx playwright test`. Scr
 
 | Task | Notes |
 |---|---|
-| TASK-G0 | Done. Freeze recorded in `G0_APPROVAL.md` (2026-11-27 PT). Condensed spec sha256 `4e25fd00cbd8922156cbcef568d18859575137417a520e2ff876169f4283cd56`. The verbatim original ("G0 개발 명세 보정판") was not recoverable from this executor's transcripts; see G0_APPROVAL.md. |
+| TASK-G0 | Done. See `G0_APPROVAL.md`. Recovered original (user ~4k-char summary) `docs/SPEC_v1.1.1_original.md` sha256 `36fc9a6528ef5678076a1c3313cfbd3daf165f48ef583e664fd69558e641e484`. Working-detail condensed `docs/SPEC_v1.1.1.md` sha256 `4e25fd00cbd8922156cbcef568d18859575137417a520e2ff876169f4283cd56`. |
 | TASK-G1-DOMAIN | Done. Loss-confirmation ids (5-minute Clock TTL), per-workspace serialized `locked()` writes, PlanCheck / FeeRuleReviewEvent / InventoryMovement persistence, `getOperationByTypeAndKey`, no-TTL idempotency. |
 | TASK-G2-UI | Done. LiveCart UI (never ShowCart) wired to `LiveCartService` + `LocalStorageAdapter` (in-memory + IndexedDB backup because reCAPTCHA Enterprise was observed calling `localStorage.clear()`). Owner-only chrome, P1 UX items, Carbon proxy + fallback kept. |
 | TASK-G4-DEPLOY | Done 2026-11-27 12:35 PT America/Los_Angeles. Production deploy `dpl_EWB9GQ99s61aYyyB6KRG5QCu5ipu` from `g1/spec-v1.1.1-domain` SHA `6599e991bc8f9e1e27df8104924be202f851b30d`. URL https://livecart-copilot.vercel.app — GET `/` HTTP 200 (title LiveCart Copilot). Hosted Playwright 390px: 10/10 PASS. POST `/api/classify` HTTP 200, model `gemini-4-carbon` (origin-checked; no secrets printed). |

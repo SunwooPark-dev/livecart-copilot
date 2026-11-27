@@ -84,7 +84,7 @@ a{color:inherit}
 .notice{margin:0 0 12px;padding:10px 12px;border-radius:8px;background:#F1F8F4;color:#286B5C}
 .banner.warn{background:#FFF1D9;color:var(--amber)}
 .banner.bad{background:#FDEBEA;color:var(--red)}
-@media(max-width:800px){.shell{grid-template-columns:1fr}.sidebar{display:none}.content{padding:16px}}
+@media(max-width:800px){.shell{grid-template-columns:1fr}.sidebar{display:none}}
 
 
 .owner-badge{font-size:11px;font-weight:700;color:#286B5C;white-space:nowrap}
@@ -102,4 +102,25 @@ a{color:inherit}
   .content{padding:16px 12px 88px}
   .bottomnav{display:flex}
   .bottomnav.nav,.bottomnav a{min-height:44px;min-width:44px}
+}
+
+.lot-cards{display:none}
+.lot-card-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:10px}
+.lot-card-title{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.lot-card-title small{color:var(--muted)}
+.lot-card-order{display:flex;gap:6px}
+.lot-card-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;margin:0}
+.lot-card-grid dt{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.lot-card-grid dd{margin:4px 0 0;font-weight:650}
+.checkline[hidden]{display:none!important}
+@media(max-width:800px){
+  .planner-desktop{display:none}
+  .lot-cards{display:flex;flex-direction:column;gap:10px;padding-bottom:8px}
+  .content{padding:16px 12px 128px}
+  body{padding-bottom:0}
+  .bottomnav{height:72px;padding-bottom:max(10px, env(safe-area-inset-bottom))}
+}
+@media(min-width:801px){
+  .lot-cards{display:none}
+  .planner-desktop{display:block}
 }
