@@ -98,7 +98,9 @@ async function classifyWithMaskedCloud(
     parseFailed,
     notice: parseFailed
       ? `${notice} Cloud JSON could not be parsed. Held locally.`
-      : notice,
+      : source === "NONE"
+        ? "Cloud path is saturated. A local heuristic was used. Raw text was not sent to the cloud."
+        : notice,
   };
 }
 

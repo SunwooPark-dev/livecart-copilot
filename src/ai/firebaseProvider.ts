@@ -1,6 +1,7 @@
 import { getGenerativeModel, InferenceMode, type AI, type SchemaRequest } from "firebase/ai";
 import { CLOUD_MODEL } from "../config/firebase";
 import type { RouterProvider } from "../types";
+import { DEFAULT_TIMEOUT_MS, withTimeout, wrapRouterProvider, type CloudGuardOptions } from "./cloudGuard";
 import { ROUTER_SYSTEM_PROMPT } from "./prompts";
 import { normalizeInferenceSource } from "./router";
 import { CLOUD_DECISION_SCHEMA, DECISION_SCHEMA } from "./schema";
@@ -9,7 +10,8 @@ import { CLOUD_DECISION_SCHEMA, DECISION_SCHEMA } from "./schema";
  * Real Firebase AI Logic provider. Model construction matches the official
  * hybrid structured-output sample (inCloudParams + onDeviceParams together).
  */
-export function createFirebaseProvider(ai: AI): RouterProvider {
+export function createFirebaseProvider(ai: AI, options?: CloudGuardOptions): RouterProvider {
+  const timeoutMs = options?.timeoutMs ?? DEFAULT_TIMEOUT_MS;
   const structuredCloud = {
     model: CLOUD_MODEL,
     generationConfig: {
@@ -61,9 +63,9 @@ export function createFirebaseProvider(ai: AI): RouterProvider {
     },
   });
 
-  return {
+  const raw: RouterProvider = {
     async classifyOnDevice(prompt) {
-      const result = await routerOnDevice.generateContent(prompt);
+      const result = await withTimeout(routerOnDevice.generateContent(prompt), timeoutMs);
       return {
         rawText: result.response.text(),
         inferenceSource: normalizeInferenceSource(result.response.inferenceSource) || "ON_DEVICE",
@@ -90,4 +92,7 @@ export function createFirebaseProvider(ai: AI): RouterProvider {
       });
     },
   };
+
+  // Limiter, retry, and breaker wrap cloud methods only. On-device already timed out above.
+  return wrapRouterProvider(raw, options);
 }

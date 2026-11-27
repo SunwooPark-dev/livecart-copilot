@@ -7,6 +7,8 @@ export type OrderLine = {
   product: string;
   quantity: number;
   note?: string;
+  /** Pending rows were captured before classify finished. */
+  status?: "pending" | "confirmed";
 };
 
 export type GenerateOptions = {
@@ -48,7 +50,8 @@ export function buildAggregatedInput(opts: Omit<GenerateOptions, "provider">): s
       : opts.orders
           .map((o) => {
             const note = o.note ? ` (${maskPii(o.note).masked})` : "";
-            return `- ${o.quantity} × ${maskPii(o.product).masked}${note}`;
+            const status = o.status === "pending" ? "pending" : "confirmed";
+            return `- ${o.quantity} × ${maskPii(o.product).masked}${note} [${status}]`;
           })
           .join("\n");
   return [

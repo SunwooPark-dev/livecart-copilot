@@ -28,5 +28,17 @@ export function lineItemFromComment(text: string, result: ClassifyResult) {
     product: inferProduct(text, result.decision.contains_private_info),
     quantity: inferQuantity(text),
     note: result.decision.contains_private_info ? "contact kept on device" : undefined,
+    status: "confirmed" as const,
+  };
+}
+
+/** Captured before classify so a slow or failed cloud call cannot drop the order. */
+export function pendingLineFromComment(text: string) {
+  const privateInfo = maskPii(text).containsPrivateInfo;
+  return {
+    product: inferProduct(text, privateInfo),
+    quantity: inferQuantity(text),
+    note: privateInfo ? "contact kept on device" : undefined,
+    status: "pending" as const,
   };
 }

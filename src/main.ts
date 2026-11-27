@@ -1,9 +1,9 @@
 import { availabilityLabel, probeNanoAvailability } from "./ai/availability";
 import { createDemoProvider } from "./ai/demoProvider";
 import { createFirebaseProvider } from "./ai/firebaseProvider";
-import { generateOrderSheet, type OrderLine } from "./ai/generate";
-import { lineItemFromComment } from "./ai/orders";
+import { generateOrderSheet } from "./ai/generate";
 import { classifyComment } from "./ai/router";
+import { SaleSession } from "./ai/saleSession";
 import { initFirebase, isAppCheckFlagOn } from "./config/firebase";
 import type { ClassifyResult, NanoAvailability, RouterProvider } from "./types";
 
@@ -34,19 +34,20 @@ let nano: NanoAvailability = "unavailable";
 let simulateOff = false;
 let live = false;
 let modelReady = false;
-let nextId = 1;
-let saleId = 0;
-let pending = 0;
-const feed: FeedItem[] = [];
-const orders: OrderLine[] = [];
-let questionCount = 0;
-let spamCount = 0;
-let otherCount = 0;
-const originalComments: string[] = [];
 let lastGenerate = "";
 let lastGenerateSource = "";
 let statusNotice = "";
 let draft = "";
+
+const session = new SaleSession({
+  classify: (text) =>
+    classifyComment(text, {
+      provider,
+      nanoAvailability: modelReady ? "available" : nano,
+      simulateNanoUnavailable: simulateOff,
+    }),
+  onUpdate: () => render(),
+});
 
 async function boot() {
   nano = await probeNanoAvailability();
@@ -70,6 +71,7 @@ function render() {
     </header>
     <div class="banner ${configured ? "" : "warning"}">${cfgNote} ${nanoNote}. ${live ? "Live sale in progress." : "Sale is not live."}</div>
     ${statusNotice ? `<div class="banner">${escapeHtml(statusNotice)}</div>` : ""}
+    ${session.notice ? `<div class="banner">${escapeHtml(session.notice)}</div>` : ""}
     <div class="toolbar">
       <button class="primary" id="btn-start" ${live ? "disabled" : ""}>Start live sale</button>
       <button id="btn-download" ${!live || modelReady || nano === "unavailable" ? "disabled" : ""}>Download on-device model</button>
@@ -80,7 +82,7 @@ function render() {
     <div class="grid">
       <section class="panel">
         <h2>Live comments</h2>
-        <div class="feed" id="feed">${feed.map(renderComment).join("") || "<p class='notice'>Start the sale, then replay samples or type a comment.</p>"}</div>
+        <div class="feed" id="feed">${session.feed.map(renderComment).join("") || "<p class='notice'>Start the sale, then replay samples or type a comment.</p>"}</div>
         <form class="composer" id="composer">
           <textarea name="comment" placeholder="Type a comment (synthetic only)…" ${!live ? "disabled" : ""}>${escapeHtml(draft)}</textarea>
           <button type="submit" class="primary" ${!live ? "disabled" : ""}>Classify comment</button>
@@ -88,8 +90,9 @@ function render() {
       </section>
       <section class="panel">
         <h2>Order list</h2>
-        <ul class="order-list">${orders.map((o) => `<li>${escapeHtml(String(o.quantity))} × ${escapeHtml(o.product)}${o.note ? ` — ${escapeHtml(o.note)}` : ""}</li>`).join("") || "<li>No orders yet.</li>"}</ul>
-        <p class="notice">Questions: ${questionCount} · Spam hidden: ${spamCount} · Other: ${otherCount}</p>
+        <ul class="order-list">${session.orders.map((o) => `<li>${escapeHtml(String(o.quantity))} × ${escapeHtml(o.product)}${o.note ? ` — ${escapeHtml(o.note)}` : ""} <span class="badge">${o.status === "pending" ? "pending" : "confirmed"}</span></li>`).join("") || "<li>No orders yet.</li>"}</ul>
+        <p class="notice">Questions: ${session.questionCount} · Spam hidden: ${session.spamCount} · Other: ${session.otherCount}${session.pendingWork() ? ` · Classifying: ${session.pendingWork()}` : ""}</p>
+        ${session.held.length ? `<p class="notice">Held comments (not dropped)</p><ul class="order-list">${session.held.map((h) => `<li>${escapeHtml(h.text)} — ${escapeHtml(h.reason)}</li>`).join("")}</ul>` : ""}
       </section>
       <section class="panel">
         <h2>Post-stream order sheet</h2>
@@ -115,7 +118,7 @@ function render() {
     if (!text) return;
     draft = "";
     if (box) box.value = "";
-    void handleComment(text);
+    session.enqueue(text);
   });
 }
 
@@ -142,14 +145,7 @@ function renderComment(item: FeedItem): string {
 }
 
 function resetSale() {
-  saleId += 1;
-  pending = 0;
-  feed.splice(0, feed.length);
-  orders.splice(0, orders.length);
-  questionCount = 0;
-  spamCount = 0;
-  otherCount = 0;
-  originalComments.splice(0, originalComments.length);
+  session.reset();
   lastGenerate = "";
   lastGenerateSource = "";
   draft = "";
@@ -184,67 +180,26 @@ async function onDownload() {
   render();
 }
 
-async function replaySamples() {
-  for (const text of SAMPLE_COMMENTS) {
-    await handleComment(text);
-  }
+function replaySamples() {
+  for (const text of SAMPLE_COMMENTS) session.enqueue(text);
 }
-
-async function handleComment(text: string) {
-  const currentSale = saleId;
-  pending += 1;
-  try {
-    const result = await classifyComment(text, {
-      provider,
-      nanoAvailability: modelReady ? "available" : nano,
-      simulateNanoUnavailable: simulateOff,
-    });
-    if (currentSale !== saleId) return;
-    originalComments.push(text);
-    feed.unshift({ id: nextId++, text, result });
-    applyToLists(text, result);
-    statusNotice = result.notice ?? `Classified via ${result.inferenceSource}.`;
-  } catch (error) {
-    if (currentSale !== saleId) return;
-    draft = draft || text;
-    statusNotice = `Could not classify that comment: ${error instanceof Error ? error.message : String(error)}. The text was kept in the box so you can retry.`;
-  } finally {
-    if (currentSale === saleId) pending = Math.max(0, pending - 1);
-    render();
-  }
-}
-
-function applyToLists(text: string, result: ClassifyResult) {
-  const d = result.decision;
-  if (d.intent === "order") {
-    orders.push(lineItemFromComment(text, result));
-  } else if (d.intent === "question") {
-    questionCount += 1;
-  } else if (d.intent === "spam") {
-    spamCount += 1;
-  } else {
-    otherCount += 1;
-  }
-}
-
 
 async function onEnd() {
   live = false;
-  statusNotice = pending > 0 ? `Waiting for ${pending} comment(s) to finish before writing the order sheet…` : statusNotice;
+  const generation = session.generation;
+  const waiting = session.pendingWork();
+  statusNotice = waiting > 0 ? `Waiting for ${waiting} comment(s) to finish before writing the order sheet…` : statusNotice;
   render();
-  const started = saleId;
-  while (pending > 0 && saleId === started) {
-    await new Promise((resolve) => setTimeout(resolve, 50));
-  }
-  if (saleId !== started) return;
+  await session.drain();
+  if (session.generation !== generation) return;
   try {
     const result = await generateOrderSheet({
       provider,
-      originalComments: [...originalComments],
-      orders: [...orders],
-      questionCount,
-      spamCount,
-      otherCount,
+      originalComments: [...session.originalComments],
+      orders: session.orders.map(({ product, quantity, note, status }) => ({ product, quantity, note, status })),
+      questionCount: session.questionCount,
+      spamCount: session.spamCount,
+      otherCount: session.otherCount,
     });
     lastGenerate = result.text;
     lastGenerateSource = result.inferenceSource;
