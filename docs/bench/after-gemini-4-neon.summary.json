@@ -1,0 +1,88 @@
+{
+  "ok": true,
+  "label": "full",
+  "phase": "after",
+  "model": "gemini-4-neon",
+  "send_system_instruction": true,
+  "system_prompt_sha16": "186997448ec77f14",
+  "system_prompt_chars": 1997,
+  "rpm": 600,
+  "max_in_flight": 8,
+  "started_at_utc": "2026-11-27T17:16:57.844Z",
+  "ended_at_utc": "2026-11-27T17:19:38.327Z",
+  "measured_pt": "11/27/2026, 09:19:38 PT",
+  "http": {
+    "requests": 200,
+    "status429": 0,
+    "otherErrors": 0
+  },
+  "elapsed_ms": 160483,
+  "comments_per_min": 74.77,
+  "http_requests_per_min": 74.77,
+  "n_total": 200,
+  "n_success": 200,
+  "n_failed": 0,
+  "n_schema_valid": 200,
+  "n_parse_failed": 0,
+  "accuracy": {
+    "denominator": 200,
+    "intent_correct": 200,
+    "intent_pct": 100,
+    "is_easy_correct": 200,
+    "is_easy_pct": 100,
+    "pii_correct": 200,
+    "pii_pct": 100,
+    "route_correct": 200,
+    "route_pct": 100,
+    "risk_correct": 200,
+    "risk_pct": 100,
+    "all_fields_correct": 200,
+    "all_fields_pct": 100,
+    "schema_valid_pct": 100,
+    "intent_by_label": {
+      "order": {
+        "n": 110,
+        "correct": 110,
+        "pct": 100
+      },
+      "question": {
+        "n": 40,
+        "correct": 40,
+        "pct": 100
+      },
+      "spam": {
+        "n": 30,
+        "correct": 30,
+        "pct": 100
+      },
+      "other": {
+        "n": 20,
+        "correct": 20,
+        "pct": 100
+      }
+    },
+    "other_correct": 20,
+    "other_n": 20,
+    "other_pct": 100,
+    "gate_intent_ge_90": true
+  },
+  "privacy": {
+    "pii_comments": 30,
+    "pii_final_route_local": 30,
+    "pii_final_route_cloud": 0,
+    "pii_override_from_model_cloud": 0,
+    "leak_rows": 0,
+    "leak_ids": []
+  },
+  "latency_ms": {
+    "n": 200,
+    "method": "Wall time around classifyComment, successful schema-valid rows only, linear interpolation percentile. Cloud fallback on the box, not on-device.",
+    "min": 2402.2,
+    "max": 64226.5,
+    "mean": 6308.2,
+    "p50": 4622.4,
+    "p95": 13792,
+    "label": "cloud_fallback_quota_account_p50_not_on_device"
+  },
+  "row_ids_missed_intent": []
+}

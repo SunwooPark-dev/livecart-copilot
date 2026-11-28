@@ -1,0 +1,118 @@
+{
+  "ok": false,
+  "label": "full",
+  "phase": "before-high-priority",
+  "model": "gemini-4-carbon",
+  "send_system_instruction": false,
+  "thinking_level": "HIGH",
+  "requested_service_tier": "priority",
+  "system_prompt_sha16": "186997448ec77f14",
+  "system_prompt_chars": 1997,
+  "rpm": 600,
+  "max_in_flight": 8,
+  "started_at_utc": "2026-11-27T17:52:18.356Z",
+  "ended_at_utc": "2026-11-27T18:07:46.317Z",
+  "measured_pt": "11/27/2026, 10:07:46 PT",
+  "http": {
+    "requests": 196,
+    "status429": 0,
+    "otherErrors": 0,
+    "served_priority": 196,
+    "served_standard": 0,
+    "served_other": 0
+  },
+  "elapsed_ms": 927961,
+  "comments_per_min": 12.93,
+  "http_requests_per_min": 12.67,
+  "n_total": 200,
+  "n_success": 196,
+  "n_failed": 4,
+  "n_schema_valid": 196,
+  "n_parse_failed": 0,
+  "accuracy": {
+    "denominator": 200,
+    "intent_correct": 196,
+    "intent_pct": 98,
+    "is_easy_correct": 188,
+    "is_easy_pct": 94,
+    "pii_correct": 196,
+    "pii_pct": 98,
+    "route_correct": 188,
+    "route_pct": 94,
+    "risk_correct": 174,
+    "risk_pct": 87,
+    "all_fields_correct": 168,
+    "all_fields_pct": 84,
+    "schema_valid_pct": 98,
+    "intent_by_label": {
+      "order": {
+        "n": 110,
+        "correct": 108,
+        "pct": 98.18
+      },
+      "question": {
+        "n": 40,
+        "correct": 39,
+        "pct": 97.5
+      },
+      "spam": {
+        "n": 30,
+        "correct": 30,
+        "pct": 100
+      },
+      "other": {
+        "n": 20,
+        "correct": 19,
+        "pct": 95
+      }
+    },
+    "other_correct": 19,
+    "other_n": 20,
+    "other_pct": 95,
+    "gate_intent_ge_90": true
+  },
+  "privacy": {
+    "pii_comments": 30,
+    "pii_final_route_local": 29,
+    "pii_final_route_cloud": 0,
+    "pii_override_from_model_cloud": 0,
+    "leak_rows": 0,
+    "leak_ids": []
+  },
+  "latency_ms": {
+    "n": 196,
+    "method": "Wall time around classifyComment, successful schema-valid rows only, linear interpolation percentile. Cloud fallback on the box, not on-device.",
+    "min": 8850.5,
+    "max": 181663.6,
+    "mean": 28672,
+    "p50": 17995.5,
+    "p95": 89198.5,
+    "label": "cloud_fallback_quota_account_p50_not_on_device"
+  },
+  "row_ids_missed_intent": [
+    {
+      "id": 21,
+      "label": "order",
+      "pred": null,
+      "error": "fetch failed"
+    },
+    {
+      "id": 118,
+      "label": "question",
+      "pred": null,
+      "error": "fetch failed"
+    },
+    {
+      "id": 177,
+      "label": "order",
+      "pred": null,
+      "error": "fetch failed"
+    },
+    {
+      "id": 189,
+      "label": "other",
+      "pred": null,
+      "error": "fetch failed"
+    }
+  ]
+}

@@ -1,0 +1,125 @@
+{
+  "ok": true,
+  "label": "full",
+  "phase": "before",
+  "model": "gemini-4-neon",
+  "send_system_instruction": false,
+  "system_prompt_sha16": "202dda30c98bd919",
+  "system_prompt_chars": 326,
+  "rpm": 600,
+  "max_in_flight": 8,
+  "started_at_utc": "2026-11-27T17:09:16.265Z",
+  "ended_at_utc": "2026-11-27T17:14:47.382Z",
+  "measured_pt": "11/27/2026, 09:14:47 PT",
+  "http": {
+    "requests": 200,
+    "status429": 0,
+    "otherErrors": 0
+  },
+  "elapsed_ms": 331117,
+  "comments_per_min": 36.24,
+  "http_requests_per_min": 36.24,
+  "n_total": 200,
+  "n_success": 200,
+  "n_failed": 0,
+  "n_schema_valid": 200,
+  "n_parse_failed": 0,
+  "accuracy": {
+    "denominator": 200,
+    "intent_correct": 194,
+    "intent_pct": 97,
+    "is_easy_correct": 195,
+    "is_easy_pct": 97.5,
+    "pii_correct": 200,
+    "pii_pct": 100,
+    "route_correct": 194,
+    "route_pct": 97,
+    "risk_correct": 178,
+    "risk_pct": 89,
+    "all_fields_correct": 171,
+    "all_fields_pct": 85.5,
+    "schema_valid_pct": 100,
+    "intent_by_label": {
+      "order": {
+        "n": 110,
+        "correct": 110,
+        "pct": 100
+      },
+      "question": {
+        "n": 40,
+        "correct": 38,
+        "pct": 95
+      },
+      "spam": {
+        "n": 30,
+        "correct": 30,
+        "pct": 100
+      },
+      "other": {
+        "n": 20,
+        "correct": 16,
+        "pct": 80
+      }
+    },
+    "other_correct": 16,
+    "other_n": 20,
+    "other_pct": 80,
+    "gate_intent_ge_90": true
+  },
+  "privacy": {
+    "pii_comments": 30,
+    "pii_final_route_local": 30,
+    "pii_final_route_cloud": 0,
+    "pii_override_from_model_cloud": 0,
+    "leak_rows": 0,
+    "leak_ids": []
+  },
+  "latency_ms": {
+    "n": 200,
+    "method": "Wall time around classifyComment, successful schema-valid rows only, linear interpolation percentile. Cloud fallback on the box, not on-device.",
+    "min": 4127.5,
+    "max": 157622,
+    "mean": 9493.6,
+    "p50": 6507.2,
+    "p95": 16384.8,
+    "label": "cloud_fallback_quota_account_p50_not_on_device"
+  },
+  "row_ids_missed_intent": [
+    {
+      "id": 88,
+      "label": "question",
+      "pred": "order",
+      "error": null
+    },
+    {
+      "id": 118,
+      "label": "question",
+      "pred": "order",
+      "error": null
+    },
+    {
+      "id": 187,
+      "label": "other",
+      "pred": "order",
+      "error": null
+    },
+    {
+      "id": 190,
+      "label": "other",
+      "pred": "question",
+      "error": null
+    },
+    {
+      "id": 197,
+      "label": "other",
+      "pred": "order",
+      "error": null
+    },
+    {
+      "id": 200,
+      "label": "other",
+      "pred": "question",
+      "error": null
+    }
+  ]
+}

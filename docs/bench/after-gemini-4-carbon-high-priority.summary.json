@@ -1,0 +1,190 @@
+{
+  "ok": false,
+  "label": "full",
+  "phase": "after-high-priority",
+  "model": "gemini-4-carbon",
+  "send_system_instruction": true,
+  "thinking_level": "HIGH",
+  "requested_service_tier": "priority",
+  "system_prompt_sha16": "186997448ec77f14",
+  "system_prompt_chars": 1997,
+  "rpm": 600,
+  "max_in_flight": 8,
+  "started_at_utc": "2026-11-27T18:08:16.824Z",
+  "ended_at_utc": "2026-11-27T18:30:53.174Z",
+  "measured_pt": "11/27/2026, 10:30:53 PT",
+  "http": {
+    "requests": 184,
+    "status429": 0,
+    "otherErrors": 0,
+    "served_priority": 184,
+    "served_standard": 0,
+    "served_other": 0
+  },
+  "elapsed_ms": 1356350,
+  "comments_per_min": 8.85,
+  "http_requests_per_min": 8.14,
+  "n_total": 200,
+  "n_success": 184,
+  "n_failed": 16,
+  "n_schema_valid": 184,
+  "n_parse_failed": 0,
+  "accuracy": {
+    "denominator": 200,
+    "intent_correct": 184,
+    "intent_pct": 92,
+    "is_easy_correct": 184,
+    "is_easy_pct": 92,
+    "pii_correct": 184,
+    "pii_pct": 92,
+    "route_correct": 184,
+    "route_pct": 92,
+    "risk_correct": 184,
+    "risk_pct": 92,
+    "all_fields_correct": 184,
+    "all_fields_pct": 92,
+    "schema_valid_pct": 92,
+    "intent_by_label": {
+      "order": {
+        "n": 110,
+        "correct": 95,
+        "pct": 86.36
+      },
+      "question": {
+        "n": 40,
+        "correct": 40,
+        "pct": 100
+      },
+      "spam": {
+        "n": 30,
+        "correct": 29,
+        "pct": 96.67
+      },
+      "other": {
+        "n": 20,
+        "correct": 20,
+        "pct": 100
+      }
+    },
+    "other_correct": 20,
+    "other_n": 20,
+    "other_pct": 100,
+    "gate_intent_ge_90": true
+  },
+  "privacy": {
+    "pii_comments": 30,
+    "pii_final_route_local": 15,
+    "pii_final_route_cloud": 0,
+    "pii_override_from_model_cloud": 0,
+    "leak_rows": 0,
+    "leak_ids": []
+  },
+  "latency_ms": {
+    "n": 184,
+    "method": "Wall time around classifyComment, successful schema-valid rows only, linear interpolation percentile. Cloud fallback on the box, not on-device.",
+    "min": 6704.6,
+    "max": 256536.6,
+    "mean": 32133.1,
+    "p50": 11356.3,
+    "p95": 189483.2,
+    "label": "cloud_fallback_quota_account_p50_not_on_device"
+  },
+  "row_ids_missed_intent": [
+    {
+      "id": 147,
+      "label": "spam",
+      "pred": null,
+      "error": "fetch failed"
+    },
+    {
+      "id": 153,
+      "label": "order",
+      "pred": null,
+      "error": "fetch failed"
+    },
+    {
+      "id": 154,
+      "label": "order",
+      "pred": null,
+      "error": "fetch failed"
+    },
+    {
+      "id": 155,
+      "label": "order",
+      "pred": null,
+      "error": "fetch failed"
+    },
+    {
+      "id": 158,
+      "label": "order",
+      "pred": null,
+      "error": "fetch failed"
+    },
+    {
+      "id": 159,
+      "label": "order",
+      "pred": null,
+      "error": "fetch failed"
+    },
+    {
+      "id": 162,
+      "label": "order",
+      "pred": null,
+      "error": "fetch failed"
+    },
+    {
+      "id": 163,
+      "label": "order",
+      "pred": null,
+      "error": "fetch failed"
+    },
+    {
+      "id": 164,
+      "label": "order",
+      "pred": null,
+      "error": "fetch failed"
+    },
+    {
+      "id": 168,
+      "label": "order",
+      "pred": null,
+      "error": "fetch failed"
+    },
+    {
+      "id": 169,
+      "label": "order",
+      "pred": null,
+      "error": "fetch failed"
+    },
+    {
+      "id": 175,
+      "label": "order",
+      "pred": null,
+      "error": "fetch failed"
+    },
+    {
+      "id": 176,
+      "label": "order",
+      "pred": null,
+      "error": "fetch failed"
+    },
+    {
+      "id": 178,
+      "label": "order",
+      "pred": null,
+      "error": "fetch failed"
+    },
+    {
+      "id": 179,
+      "label": "order",
+      "pred": null,
+      "error": "fetch failed"
+    },
+    {
+      "id": 180,
+      "label": "order",
+      "pred": null,
+      "error": "fetch failed"
+    }
+  ]
+}

@@ -1,0 +1,197 @@
+{
+  "ok": true,
+  "label": "full",
+  "phase": "before",
+  "model": "gemini-3.5-flash-lite",
+  "send_system_instruction": false,
+  "system_prompt_sha16": "202dda30c98bd919",
+  "system_prompt_chars": 326,
+  "rpm": 600,
+  "max_in_flight": 12,
+  "started_at_utc": "2026-11-27T17:08:40.569Z",
+  "ended_at_utc": "2026-11-27T17:09:09.605Z",
+  "measured_pt": "11/27/2026, 09:09:09 PT",
+  "http": {
+    "requests": 200,
+    "status429": 0,
+    "otherErrors": 0
+  },
+  "elapsed_ms": 29036,
+  "comments_per_min": 413.28,
+  "http_requests_per_min": 413.28,
+  "n_total": 200,
+  "n_success": 200,
+  "n_failed": 0,
+  "n_schema_valid": 200,
+  "n_parse_failed": 0,
+  "accuracy": {
+    "denominator": 200,
+    "intent_correct": 182,
+    "intent_pct": 91,
+    "is_easy_correct": 187,
+    "is_easy_pct": 93.5,
+    "pii_correct": 199,
+    "pii_pct": 99.5,
+    "route_correct": 187,
+    "route_pct": 93.5,
+    "risk_correct": 159,
+    "risk_pct": 79.5,
+    "all_fields_correct": 137,
+    "all_fields_pct": 68.5,
+    "schema_valid_pct": 100,
+    "intent_by_label": {
+      "order": {
+        "n": 110,
+        "correct": 110,
+        "pct": 100
+      },
+      "question": {
+        "n": 40,
+        "correct": 37,
+        "pct": 92.5
+      },
+      "spam": {
+        "n": 30,
+        "correct": 30,
+        "pct": 100
+      },
+      "other": {
+        "n": 20,
+        "correct": 5,
+        "pct": 25
+      }
+    },
+    "other_correct": 5,
+    "other_n": 20,
+    "other_pct": 25,
+    "gate_intent_ge_90": true
+  },
+  "privacy": {
+    "pii_comments": 30,
+    "pii_final_route_local": 30,
+    "pii_final_route_cloud": 0,
+    "pii_override_from_model_cloud": 19,
+    "leak_rows": 0,
+    "leak_ids": []
+  },
+  "latency_ms": {
+    "n": 200,
+    "method": "Wall time around classifyComment, successful schema-valid rows only, linear interpolation percentile. Cloud fallback on the box, not on-device.",
+    "min": 431.9,
+    "max": 10174.6,
+    "mean": 663.2,
+    "p50": 612.9,
+    "p95": 730.1,
+    "label": "cloud_fallback_quota_account_p50_not_on_device"
+  },
+  "row_ids_missed_intent": [
+    {
+      "id": 88,
+      "label": "question",
+      "pred": "order",
+      "error": null
+    },
+    {
+      "id": 98,
+      "label": "question",
+      "pred": "order",
+      "error": null
+    },
+    {
+      "id": 108,
+      "label": "question",
+      "pred": "order",
+      "error": null
+    },
+    {
+      "id": 181,
+      "label": "other",
+      "pred": "order",
+      "error": null
+    },
+    {
+      "id": 183,
+      "label": "other",
+      "pred": "order",
+      "error": null
+    },
+    {
+      "id": 184,
+      "label": "other",
+      "pred": "question",
+      "error": null
+    },
+    {
+      "id": 185,
+      "label": "other",
+      "pred": "order",
+      "error": null
+    },
+    {
+      "id": 186,
+      "label": "other",
+      "pred": "order",
+      "error": null
+    },
+    {
+      "id": 187,
+      "label": "other",
+      "pred": "order",
+      "error": null
+    },
+    {
+      "id": 188,
+      "label": "other",
+      "pred": "question",
+      "error": null
+    },
+    {
+      "id": 190,
+      "label": "other",
+      "pred": "question",
+      "error": null
+    },
+    {
+      "id": 191,
+      "label": "other",
+      "pred": "order",
+      "error": null
+    },
+    {
+      "id": 193,
+      "label": "other",
+      "pred": "order",
+      "error": null
+    },
+    {
+      "id": 194,
+      "label": "other",
+      "pred": "question",
+      "error": null
+    },
+    {
+      "id": 195,
+      "label": "other",
+      "pred": "order",
+      "error": null
+    },
+    {
+      "id": 196,
+      "label": "other",
+      "pred": "order",
+      "error": null
+    },
+    {
+      "id": 197,
+      "label": "other",
+      "pred": "order",
+      "error": null
+    },
+    {
+      "id": 200,
+      "label": "other",
+      "pred": "question",
+      "error": null
+    }
+  ]
+}
