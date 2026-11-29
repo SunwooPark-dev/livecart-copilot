@@ -96,4 +96,17 @@ describe("maskPii", () => {
     expect(result.masked).not.toContain("Doe@example.com");
     expect(leaksRawSecrets(text, result.masked)).toBe(false);
   });
+
+  it("masks a 7-digit local number like 555-0142 (found while recording the demo)", () => {
+    const text = "Hi, I'm Jamie Rivers, phone 555-0142, please ship 2 mugs to 12 Example St";
+    const result = maskPii(text);
+    expect(result.masked).not.toContain("555-0142");
+    expect(result.masked).not.toContain("Jamie Rivers");
+    expect(result.masked).toContain("[PHONE]");
+  });
+
+  it("does not mask catalog product names as people", () => {
+    expect(maskPii("send 1 Leather Bag please").masked).toContain("Leather Bag");
+    expect(maskPii("2 x 3 jackets").masked).toBe("2 x 3 jackets");
+  });
 });

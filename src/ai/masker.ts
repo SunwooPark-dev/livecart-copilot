@@ -18,9 +18,10 @@ export type MaskResult = {
 const EMAIL_RE = /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi;
 
 // US-style numbers, including the fictional 555 exchange. Requires a 3-3-4
-// grouping so short quantity numbers are not treated as phone numbers.
+// grouping, or a 7-digit local number written with a dash or dot (555-0142),
+// so short quantity numbers are not treated as phone numbers.
 const PHONE_RE =
-  /(?:\+1[\s.-]?)?(?:(?:\(?\d{3}\)?[\s.-])\d{3}[\s.-]?\d{4}|\d{3}[-.\s]\d{4}[-.\s]\d{4}|\d{10})\b/g;
+  /(?:\+1[\s.-]?)?(?:(?:\(?\d{3}\)?[\s.-])\d{3}[\s.-]?\d{4}|\d{3}[-.\s]\d{4}[-.\s]\d{4}|\d{10})\b|\b\d{3}[-.]\d{4}\b/g;
 
 const STREET_RE =
   /\b\d{1,5}\s+[A-Z][A-Za-z0-9.'-]+(?:\s+[A-Z][A-Za-z0-9.'-]+){0,3}\s+(?:Street|St|Avenue|Ave|Road|Rd|Boulevard|Blvd|Lane|Ln|Drive|Dr|Way|Court|Ct|Place|Pl)\.?\b/g;
@@ -47,6 +48,14 @@ const NAME_STOP = new Set(
     "Example St",
     "Sample Ave",
     "Fictional Rd",
+    // Synthetic LiveCart catalog items, so product names are not masked as people.
+    "Leather Bag",
+    "Wool Cardigan",
+    "Vintage Coat",
+    "Vintage Shirt",
+    "Denim Shorts",
+    "Classic Blazer",
+    "Knit Polo",
   ].map((s) => s.toLowerCase()),
 );
 
