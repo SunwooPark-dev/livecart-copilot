@@ -1,10 +1,11 @@
 export const PRIMARY_MODEL = "gemini-4-carbon";
 export const PRIMARY_THINKING = "HIGH";
-export const MIDDLE_MODEL = "gemini-4-neon";
-export const MIDDLE_THINKING = "XHIGH";
+/** Fast, cheap proxy fallback (measured ~0.4-0.7 s from the box on 2026-11-28). */
+export const LITE_MODEL = "gemini-3.5-flash-lite";
 export const SERVICE_TIER = "priority" as const;
-export const BUDGET_MS = 25_000;
-export const NEON_MIN_REMAINING_MS = 8_000;
+/** Carbon hard stop. Carbon HIGH took ~26.5 s in a box probe, so it usually times out and the lite tier answers. */
+export const PRIMARY_TIMEOUT_MS = 7_000;
+export const LITE_TIMEOUT_MS = 8_000;
 export const MAX_INPUT_CHARS = 2_000;
 export const PER_IP_MAX = 15;
 export const PER_IP_WINDOW_MS = 60_000;
@@ -92,56 +93,60 @@ export function readPrompt(body: unknown): string | null {
 
 export type GeminiCaller = (args: {
   model: string;
-  thinkingLevel: string;
+  /** Omitted for models that do not need a thinking budget (flash-lite). */
+  thinkingLevel?: string;
   serviceTier: "priority";
   prompt: string;
   timeoutMs: number;
 }) => Promise<{ text: string }>;
 
-export type CascadeOk = { ok: true; text: string; model: string };
-export type CascadeErr = { ok: false; error: "timeout" | "upstream"; status: number };
+export type ProxyTier = "primary" | "lite";
+export type ProxyRoute = "proxy-carbon" | "proxy-flash-lite";
+
+export type CascadeOk = { ok: true; text: string; model: string; route: ProxyRoute; ms: number };
+export type CascadeErr = { ok: false; error: "timeout" | "upstream"; status: number; route: ProxyRoute; ms: number };
 export type CascadeResult = CascadeOk | CascadeErr;
 
+export function readTier(body: unknown): ProxyTier {
+  if (typeof body !== "object" || body === null) return "primary";
+  return (body as { tier?: unknown }).tier === "lite" ? "lite" : "primary";
+}
+
+/**
+ * One model per request. The browser drives the fallback:
+ * tier "primary" = Carbon with a hard 7 s server timeout (client aborts at 8 s),
+ * tier "lite" = flash-lite with an 8 s server timeout (client aborts at 9 s).
+ * Both stay far below the 30 s Vercel maxDuration, so the function never 504s.
+ */
 export async function runClassifyCascade(opts: {
   prompt: string;
-  budgetMs?: number;
+  tier?: ProxyTier;
   now?: () => number;
   callModel: GeminiCaller;
 }): Promise<CascadeResult> {
-  const budget = opts.budgetMs ?? BUDGET_MS;
   const now = opts.now ?? Date.now;
   const started = now();
-  const remaining = () => Math.max(0, budget - (now() - started));
-
-  const carbon = await callOne(opts.callModel, {
-    model: PRIMARY_MODEL,
-    thinkingLevel: PRIMARY_THINKING,
+  const tier = opts.tier ?? "primary";
+  const plan =
+    tier === "lite"
+      ? { model: LITE_MODEL, thinkingLevel: undefined, timeoutMs: LITE_TIMEOUT_MS, route: "proxy-flash-lite" as const }
+      : { model: PRIMARY_MODEL, thinkingLevel: PRIMARY_THINKING, timeoutMs: PRIMARY_TIMEOUT_MS, route: "proxy-carbon" as const };
+  const result = await callOne(opts.callModel, {
+    model: plan.model,
+    thinkingLevel: plan.thinkingLevel,
     prompt: opts.prompt,
-    timeoutMs: remaining(),
+    timeoutMs: plan.timeoutMs,
   });
-  if (carbon.ok) return { ok: true, text: carbon.text, model: PRIMARY_MODEL };
-
-  if (remaining() >= NEON_MIN_REMAINING_MS) {
-    const neon = await callOne(opts.callModel, {
-      model: MIDDLE_MODEL,
-      thinkingLevel: MIDDLE_THINKING,
-      prompt: opts.prompt,
-      timeoutMs: remaining(),
-    });
-    if (neon.ok) return { ok: true, text: neon.text, model: MIDDLE_MODEL };
-    return neon.error === "timeout"
-      ? { ok: false, error: "timeout", status: 504 }
-      : { ok: false, error: "upstream", status: neon.status ?? 502 };
-  }
-
-  return carbon.error === "timeout"
-    ? { ok: false, error: "timeout", status: 504 }
-    : { ok: false, error: "upstream", status: carbon.status ?? 502 };
+  const ms = Math.max(0, now() - started);
+  if (result.ok) return { ok: true, text: result.text, model: plan.model, route: plan.route, ms };
+  return result.error === "timeout"
+    ? { ok: false, error: "timeout", status: 504, route: plan.route, ms }
+    : { ok: false, error: "upstream", status: result.status ?? 502, route: plan.route, ms };
 }
 
 async function callOne(
   callModel: GeminiCaller,
-  args: { model: string; thinkingLevel: string; prompt: string; timeoutMs: number },
+  args: { model: string; thinkingLevel?: string; prompt: string; timeoutMs: number },
 ): Promise<{ ok: true; text: string } | { ok: false; error: "timeout" | "upstream"; status?: number }> {
   if (args.timeoutMs < 250) return { ok: false, error: "timeout" };
   try {

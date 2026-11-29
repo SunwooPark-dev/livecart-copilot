@@ -21,7 +21,7 @@ export function createGeminiCaller(apiKey: string, fetchImpl: typeof fetch = fet
             generationConfig: {
               responseMimeType: "application/json",
               responseSchema: CLOUD_DECISION_SCHEMA,
-              thinkingConfig: { thinkingLevel },
+              ...(thinkingLevel ? { thinkingConfig: { thinkingLevel } } : {}),
             },
             serviceTier,
           }),

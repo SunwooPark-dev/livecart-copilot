@@ -13,6 +13,9 @@ export type HeldComment = {
 
 export type TrackedOrder = OrderLine & { id: string };
 
+export type FeedEntry = { id: number; text: string; result: ClassifyResult; latencyMs: number };
+export type PendingComment = { id: string; text: string; startedAt: number };
+
 type Job = {
   id: string;
   text: string;
@@ -24,6 +27,7 @@ export type SaleSessionOptions = {
   queueLength?: number;
   classify: (text: string) => Promise<ClassifyResult>;
   onUpdate?: () => void;
+  now?: () => number;
 };
 
 /**
@@ -33,7 +37,9 @@ export type SaleSessionOptions = {
 export class SaleSession {
   readonly orders: TrackedOrder[] = [];
   readonly held: HeldComment[] = [];
-  readonly feed: { id: number; text: string; result: ClassifyResult }[] = [];
+  readonly feed: FeedEntry[] = [];
+  /** Comments currently being classified (shown as "classifying…" in the live feed). */
+  readonly inFlight: PendingComment[] = [];
   readonly originalComments: string[] = [];
   questionCount = 0;
   spamCount = 0;
@@ -45,6 +51,7 @@ export class SaleSession {
   private readonly queueCap: number;
   private readonly classify: (text: string) => Promise<ClassifyResult>;
   private readonly onUpdate?: () => void;
+  private readonly now: () => number;
   private readonly queue: Job[] = [];
   /** Accepted comments waiting for a classify slot after the bounded queue is full. */
   private readonly overflow: Job[] = [];
@@ -58,6 +65,7 @@ export class SaleSession {
     this.queueCap = options.queueLength ?? DEFAULT_QUEUE_LENGTH;
     this.classify = options.classify;
     this.onUpdate = options.onUpdate;
+    this.now = options.now ?? (() => (typeof performance !== "undefined" ? performance.now() : Date.now()));
   }
 
   /** Jobs in the bounded classify queue (in-flight + waiting, not overflow). */
@@ -100,6 +108,7 @@ export class SaleSession {
     this.orders.splice(0, this.orders.length);
     this.held.splice(0, this.held.length);
     this.feed.splice(0, this.feed.length);
+    this.inFlight.splice(0, this.inFlight.length);
     this.originalComments.splice(0, this.originalComments.length);
     this.questionCount = 0;
     this.spamCount = 0;
@@ -116,9 +125,12 @@ export class SaleSession {
   }
 
   private async run(job: Job): Promise<void> {
+    const startedAt = this.now();
+    this.inFlight.push({ id: job.id, text: job.text, startedAt });
     try {
       const result = await this.classify(job.text);
-      if (job.generation === this.generation) this.applySuccess(job, result);
+      const latencyMs = Math.max(0, Math.round(this.now() - startedAt));
+      if (job.generation === this.generation) this.applySuccess(job, { ...result, latencyMs });
     } catch (error) {
       if (job.generation === this.generation) {
         const reason = error instanceof Error ? error.message : String(error);
@@ -126,6 +138,8 @@ export class SaleSession {
         this.notice = `Could not classify a comment (${reason}). It is listed under held comments. Pending orders were kept.`;
       }
     } finally {
+      const index = this.inFlight.findIndex((item) => item.id === job.id && item.startedAt === startedAt);
+      if (index >= 0) this.inFlight.splice(index, 1);
       this.finishJob();
       this.onUpdate?.();
     }
@@ -145,7 +159,7 @@ export class SaleSession {
   }
 
   private applySuccess(job: Job, result: ClassifyResult): void {
-    this.feed.unshift({ id: this.nextFeedId++, text: job.text, result });
+    this.feed.unshift({ id: this.nextFeedId++, text: job.text, result, latencyMs: result.latencyMs ?? 0 });
     const intent = result.decision.intent;
     if (intent === "order") {
       const confirmed: TrackedOrder = {
@@ -163,10 +177,8 @@ export class SaleSession {
       else if (intent === "spam") this.spamCount += 1;
       else this.otherCount += 1;
     }
-    const saturated = result.inferenceSource === "NONE";
-    this.notice = saturated
-      ? (result.notice ?? "Cloud path is saturated. A local heuristic was used.")
-      : (result.notice ?? `Classified via ${result.inferenceSource}.`);
+    const label = result.route ?? result.inferenceSource;
+    this.notice = result.notice ?? `Classified via ${label}.`;
   }
 }
 

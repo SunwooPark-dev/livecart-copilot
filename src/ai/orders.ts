@@ -29,7 +29,10 @@ export function inferProduct(text: string, containsPrivateInfo: boolean): string
     return "item (details kept on device)";
   }
   const masked = maskPii(text).masked;
-  const { rest } = takeLeadingCount(masked);
+  const rest = takeLeadingCount(masked).rest.replace(
+    /^(?:i'?ll take|i will take|i want|i'?d like|can i get|give me)\s+(?:the|a|an|one)?\s*/i,
+    "",
+  );
   const m =
     /\b(\d+)\s+(?:bottles?|packs?|jars?|sets?|mugs?)?\s*(?:of\s+)?(.+?)(?:\s+please)?[!.,]?$/i.exec(
       rest,

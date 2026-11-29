@@ -52,6 +52,26 @@ export type ClassifyResult = {
   notice: string | null;
   /** Cloud model that produced the decision, if any (proxy or fallback). */
   cloudModel?: string | null;
+  /** Which path answered: on-device-nano, proxy-carbon, proxy-flash-lite, firebase-flash-lite, local-rules. */
+  route?: ClassifyRoute;
+  /** Wall-clock time for this comment, measured in the browser. */
+  latencyMs?: number;
+};
+
+export type ClassifyRoute =
+  | "on-device-nano"
+  | "proxy-carbon"
+  | "proxy-flash-lite"
+  | "firebase-flash-lite"
+  | "local-rules";
+
+export type ProviderCallResult = {
+  rawText: string;
+  inferenceSource: InferenceSourceBadge;
+  cloudModel?: string | null;
+  route?: ClassifyRoute;
+  /** Short reason chain when a fallback answered (no prompt text, no keys). */
+  detail?: string;
 };
 
 export type GenerateResult = {
@@ -62,8 +82,8 @@ export type GenerateResult = {
 };
 
 export type RouterProvider = {
-  classifyOnDevice(prompt: string): Promise<{ rawText: string; inferenceSource: InferenceSourceBadge; cloudModel?: string | null }>;
-  classifyInCloud(prompt: string): Promise<{ rawText: string; inferenceSource: InferenceSourceBadge; cloudModel?: string | null }>;
-  generatePreferOnDevice(prompt: string): Promise<{ rawText: string; inferenceSource: InferenceSourceBadge; cloudModel?: string | null }>;
+  classifyOnDevice(prompt: string): Promise<ProviderCallResult>;
+  classifyInCloud(prompt: string): Promise<ProviderCallResult>;
+  generatePreferOnDevice(prompt: string): Promise<ProviderCallResult>;
   initializeDeviceModel?(onProgress?: (fraction: number) => void): Promise<void>;
 };

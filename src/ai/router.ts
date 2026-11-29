@@ -1,5 +1,7 @@
 import type {
   ClassifyResult,
+  ClassifyRoute,
+  ProviderCallResult,
   InferenceSourceBadge,
   NanoAvailability,
   RouterProvider,
@@ -71,6 +73,7 @@ async function classifyWithNano(
     maskedText: mask.masked,
     parseFailed,
     cloudModel: null,
+    route: "on-device-nano",
     notice: parseFailed
       ? "On-device JSON could not be parsed. Held locally; raw text was not sent to the cloud."
       : null,
@@ -86,11 +89,12 @@ async function classifyWithMaskedCloud(
   const cloudPrompt = classifyUserPrompt(mask.masked);
   assertNoRawSecrets(original, cloudPrompt);
 
-  const { decision, parseFailed, source, cloudModel } = await generateDecision(
+  const { decision, parseFailed, source, cloudModel, route, detail } = await generateDecision(
     () => provider.classifyInCloud(cloudPrompt),
   );
   const applied = finalizeDecision(decision, parseFailed, mask);
   const modelNote = cloudModel ? ` Model: ${cloudModel}.` : "";
+  const fallbackNote = detail && route !== "local-rules" ? ` Fallback after: ${detail}.` : "";
   return {
     decision: applied,
     inferenceSource: source,
@@ -99,30 +103,37 @@ async function classifyWithMaskedCloud(
     maskedText: mask.masked,
     parseFailed,
     cloudModel: cloudModel ?? null,
+    route: route ?? (source === "NONE" ? "local-rules" : undefined),
     notice: parseFailed
-      ? `${notice} Cloud JSON could not be parsed. Held locally.`
+      ? `${notice} Cloud JSON could not be parsed. Held for review.`
       : source === "NONE"
-        ? "Cloud path is saturated. A local heuristic was used. Raw text was not sent to the cloud."
-        : `${notice}${modelNote}`,
+        ? `Local rules (on this device, no AI model) classified this comment because the cloud path was ${detail ? `unavailable (${detail})` : "saturated"}. Raw text never left the browser.`
+        : `${notice}${modelNote}${fallbackNote}`,
   };
 }
 
 async function generateDecision(
-  call: () => Promise<{ rawText: string; inferenceSource: InferenceSourceBadge; cloudModel?: string | null }>,
+  call: () => Promise<ProviderCallResult>,
 ): Promise<{
   decision: ReturnType<typeof parseDecision>;
   parseFailed: boolean;
   source: InferenceSourceBadge;
   cloudModel?: string | null;
+  route?: ClassifyRoute;
+  detail?: string;
 }> {
   let source: InferenceSourceBadge = "NONE";
   let cloudModel: string | null | undefined;
+  let route: ClassifyRoute | undefined;
+  let detail: string | undefined;
   for (let attempt = 0; attempt < 2; attempt++) {
     const result = await call();
     source = result.inferenceSource;
     cloudModel = result.cloudModel;
+    route = result.route;
+    detail = result.detail;
     try {
-      return { decision: parseDecision(result.rawText), parseFailed: false, source, cloudModel };
+      return { decision: parseDecision(result.rawText), parseFailed: false, source, cloudModel, route, detail };
     } catch {
       // Retry once on the same path. Never escalate a parse failure by
       // sending the raw comment to a different backend.
@@ -139,6 +150,8 @@ async function generateDecision(
     parseFailed: true,
     source,
     cloudModel,
+    route,
+    detail,
   };
 }
 

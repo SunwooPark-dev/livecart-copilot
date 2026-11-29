@@ -1,4 +1,4 @@
-import { availabilityLabel, probeNanoAvailability } from "./ai/availability";
+import { probeNanoAvailability } from "./ai/availability";
 import { createDemoProvider } from "./ai/demoProvider";
 import { createFirebaseProvider } from "./ai/firebaseProvider";
 import { createProxyFallbackProvider } from "./ai/proxyCloud";
@@ -6,6 +6,7 @@ import { classifyComment } from "./ai/router";
 import { SaleSession } from "./ai/saleSession";
 import { initFirebase } from "./config/firebase";
 import { startApp, refresh } from "./ui/app";
+import { createHybridState } from "./ui/hybrid";
 
 const root = document.querySelector<HTMLDivElement>("#app");
 if (!root) throw new Error("#app is missing");
@@ -15,23 +16,21 @@ const provider = firebase.configured
   ? createProxyFallbackProvider(createFirebaseProvider(firebase.ai))
   : createDemoProvider();
 
-let nanoReady = false;
+const hybridState = createHybridState(firebase.configured);
 
 const session = new SaleSession({
   classify: (text) =>
     classifyComment(text, {
       provider,
-      nanoAvailability: nanoReady ? "available" : "unavailable",
+      nanoAvailability: hybridState.nano,
+      simulateNanoUnavailable: hybridState.simulateNanoUnavailable,
     }),
   onUpdate: () => refresh(),
 });
 
-startApp(root, { session });
+startApp(root, { session, provider, hybridState });
 
 void probeNanoAvailability().then((value) => {
-  nanoReady = value === "available";
-  if (firebase.configured) {
-    // Keep the existing classify path; availability is shown in the live drawer notice.
-  }
-  void availabilityLabel(value);
+  hybridState.nano = value;
+  refresh();
 });

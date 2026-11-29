@@ -5,6 +5,7 @@ import { createRateStore } from "./lib/proxyCore.js";
 
 export const config = { maxDuration: 30 };
 export const maxDuration = 30;
+// Per-tier server timeouts (7 s / 8 s) keep every request well under this limit.
 
 const store = createRateStore();
 
@@ -73,6 +74,7 @@ async function run(method: string, req: IncomingMessage | Request, body: unknown
     apiKey,
     extras: vercelHosts(),
     store,
+    log: (entry) => console.log(JSON.stringify({ classify: entry })),
     callModel: apiKey ? createGeminiCaller(apiKey) : async () => ({ text: "" }),
   });
 }

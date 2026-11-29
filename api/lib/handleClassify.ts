@@ -3,6 +3,7 @@ import {
   allowOrigin,
   publicError,
   readPrompt,
+  readTier,
   runClassifyCascade,
   takeRateLimit,
   type GeminiCaller,
@@ -20,6 +21,7 @@ export type ClassifyRequest = {
   now?: number;
   store: RateStore;
   callModel: GeminiCaller;
+  log?: (entry: Record<string, unknown>) => void;
 };
 
 export type ClassifyResponse = {
@@ -64,15 +66,22 @@ export async function handleClassify(req: ClassifyRequest): Promise<ClassifyResp
     return { status: 429, body: { ok: false, error: "rate_limited", fallback: true }, allowOrigin: allow };
   }
   try {
-    const result = await runClassifyCascade({ prompt, callModel: req.callModel, now: () => req.now ?? Date.now() });
+    const tier = readTier(req.body);
+    const result = await runClassifyCascade({ prompt, tier, callModel: req.callModel, now: req.now === undefined ? undefined : () => req.now! });
+    // Route log for Vercel runtime logs. Never logs the prompt or the key.
+    req.log?.({ route: result.route, tier, ok: result.ok, status: result.ok ? 200 : result.status, ms: result.ms });
     if (!result.ok) {
       return {
         status: result.status,
-        body: { ok: false, error: result.error, fallback: true },
+        body: { ok: false, error: result.error, fallback: true, route: result.route },
         allowOrigin: allow,
       };
     }
-    return { status: 200, body: { ok: true, text: result.text, model: result.model }, allowOrigin: allow };
+    return {
+      status: 200,
+      body: { ok: true, text: result.text, model: result.model, route: result.route, ms: result.ms },
+      allowOrigin: allow,
+    };
   } catch (error) {
     const message = publicError(error instanceof Error ? error.message : "upstream");
     return { status: 502, body: { ok: false, error: "upstream", fallback: true, detail: message }, allowOrigin: allow };

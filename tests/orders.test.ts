@@ -87,4 +87,9 @@ describe("order line extraction", () => {
     expect(inferQuantity("2 bottles of the sesame oil please!")).toBe(2);
     expect(inferProduct("2 bottles of the sesame oil please!", false).toLowerCase()).toContain("sesame oil");
   });
+
+  it("drops a leading \"I'll take the\" from the product name", () => {
+    expect(inferProduct("I'll take the Vintage Coat", false)).toBe("Vintage Coat");
+    expect(inferProduct("I want 2 bottles of sesame oil please", false)).toBe("sesame oil");
+  });
 });

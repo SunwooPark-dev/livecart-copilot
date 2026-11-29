@@ -10,6 +10,8 @@ import { LocalStorageAdapter } from "../storage/localStorage";
 import { MemoryAdapter } from "../storage/memory";
 import type { WorkspaceData } from "../storage/adapter";
 import { escapeHtml } from "./escape";
+import { badgeFor, bindHybridPanel, formatLatency, renderHybridPanel, type HybridDeps, type HybridState } from "./hybrid";
+import type { RouterProvider } from "../types";
 
 export type Screen =
   | "overview"
@@ -67,7 +69,7 @@ function enqueueWrite(fn: () => Promise<void>): Promise<void> {
 const endPress = new LongPress(END_SHOW_HOLD_MS);
 
 let root: HTMLElement;
-let session: SaleSession | null = null;
+let hybrid: HybridDeps | null = null;
 let svc: LiveCartService;
 let workspace: WorkspaceData;
 let onRedraw: (() => void) | null = null;
@@ -87,9 +89,14 @@ function storage(): Pick<Storage, "getItem" | "setItem"> {
   };
 }
 
-export function startApp(mount: HTMLElement, opts: { session: SaleSession }): void {
+export function startApp(
+  mount: HTMLElement,
+  opts: { session: SaleSession; provider?: RouterProvider; hybridState?: HybridState },
+): void {
   root = mount;
-  session = opts.session;
+  if (opts.provider && opts.hybridState) {
+    hybrid = { session: opts.session, provider: opts.provider, state: opts.hybridState, redraw: () => refresh() };
+  }
   const adapter = typeof window !== "undefined" ? new LocalStorageAdapter(storage()) : new MemoryAdapter();
   svc = new LiveCartService(adapter);
   ui.screen = parseRoute();
@@ -430,7 +437,9 @@ function renderShowCard(): string {
     return heading("Show Card", "Verify a current plan before recording simulated sales.")
       + noticeBar()
       + `<section class="panel"><p>Plan status: <b>${escapeHtml(current.plan_state)}</b>. A stale or draft plan cannot be used to sell.</p>
-         <button class="btn primary" data-action="goto-check" type="button">Review plan</button></section>`;
+         <button class="btn primary" data-action="goto-check" type="button">Review plan</button>
+         <p class="tiny muted">The live comment router below works without a verified plan.</p></section>`
+      + `<div id="classify-panel">${hybridPanel(false)}</div>`;
   }
   if (!lots.length) return heading("Show Card", "No lots in this show.") + noticeBar();
   ui.cardIndex = Math.max(0, Math.min(ui.cardIndex, lots.length - 1));
@@ -447,8 +456,10 @@ function renderShowCard(): string {
   const nextBlock = next
     ? `<div class="up-next"><div class="eyebrow">Up next</div><b>${escapeHtml(productName(next.product_id).name)}</b> · floor ${evalFor(next).floor_cents === null ? "—" : formatCents(evalFor(next).floor_cents as number)}</div>`
     : `<div class="up-next">End of the run sheet.</div>`;
-  return `<div class="live-shell ${sold ? "lot-sold" : "lot-unsold"}">
+  return `<div class="live-shell live-grid ${sold ? "lot-sold" : "lot-unsold"}">
+    <div class="live-main">
     ${noticeBar()}
+    ${hybridStrip()}
     <p class="eyebrow">LiveCart Show Card · ${escapeHtml(current.plan_state)} · rev ${current.revision}</p>
     <h1>${escapeHtml(meta.name)}</h1>
     <p class="muted">${escapeHtml(meta.sku)} · ${sold ? "SOLD" : skipped ? "SKIPPED" : "UNSOLD"}</p>
@@ -468,7 +479,8 @@ function renderShowCard(): string {
     <p class="tiny muted">Press and hold End show for 800ms to finish. Simulated only — no payment is taken.</p>
     <button class="btn" id="end-show" type="button" aria-describedby="end-help">End show</button>
     <p id="end-help" class="sr-only">Press and hold End show for 800 milliseconds to confirm.</p>
-    <section id="classify-panel"></section>
+    </div>
+    <aside class="live-side" id="classify-panel">${hybridPanel(true)}</aside>
   </div>`;
 }
 
@@ -476,7 +488,25 @@ function renderOverview(): string {
   return heading("Overview", `${SHOP} · Saturday Vintage Drop`) + noticeBar() + metrics()
     + `<section class="panel"><p>Use Planner → Profit Check → Verify → Show Card. This demo is Owner-only and uses a localStorage adapter, not Postgres.</p>
        <button class="btn primary" data-action="goto-planner" type="button">Open planner</button>
-       <button class="btn" data-action="export-pdf" type="button">Export Show Card PDF</button></section>`;
+       <button class="btn" data-action="export-pdf" type="button">Export Show Card PDF</button></section>`
+    + `<div id="classify-panel">${hybridPanel(false)}</div>`;
+}
+
+function hybridPanel(dark: boolean): string {
+  return hybrid ? renderHybridPanel(hybrid, { dark }) : "";
+}
+
+/** One-line hybrid status at the top of the Show Card, linking to the live feed. */
+function hybridStrip(): string {
+  if (!hybrid) return "";
+  const last = hybrid.session.feed[0];
+  const lastText = last
+    ? (() => {
+        const b = badgeFor(last.result);
+        return `Last: <b>${b.label}</b> · ${escapeHtml(b.model)} · ${formatLatency(last.latencyMs)}`;
+      })()
+    : "No comments yet";
+  return `<a class="hstrip" href="#hybrid-panel" data-testid="hybrid-strip">Hybrid AI · ${hybrid.session.feed.length} classified · ${lastText} →</a>`;
 }
 
 function renderReview(): string {
@@ -518,8 +548,18 @@ function screenBody(): string {
 function render(): void {
   if (!root || !workspace) return;
   const hide = ui.screen === "show-card" && show().plan_state === "VERIFIED";
+  // Live feed updates re-render the screen; keep the comment box focused while typing.
+  const active = document.activeElement as HTMLInputElement | null;
+  const keepComment = active?.id === "live-comment" ? active.selectionStart ?? active.value.length : null;
   root.innerHTML = shell(screenBody(), hide);
   bind();
+  if (keepComment !== null) {
+    const box = root.querySelector<HTMLInputElement>("#live-comment");
+    if (box) {
+      box.focus();
+      box.setSelectionRange(keepComment, keepComment);
+    }
+  }
   if (ui.pendingFocus) {
     const el = root.querySelector<HTMLInputElement>(`[data-focus="${CSS.escape(ui.pendingFocus)}"]`);
     if (el) {
@@ -632,22 +672,12 @@ function bind(): void {
     end.addEventListener("pointerdown", onDown);
   }
 
-  const drawer = root.querySelector("#classify-panel");
-  if (drawer && session) {
-    drawer.innerHTML = `<form id="live-classify" class="composer"><label class="sr-only" for="live-comment">Comment</label>
-      <textarea id="live-comment" name="comment" placeholder="Classify a comment (synthetic only)…">${escapeHtml(ui.commentDraft)}</textarea>
-      <button class="btn primary" type="submit">Classify comment</button>
-      <p class="tiny muted">${session.notice ? escapeHtml(session.notice) : "Comments are masked before any cloud call. The model in use is shown on the result."}</p>
-    </form>`;
-    drawer.querySelector("#live-classify")?.addEventListener("submit", (event) => {
-      event.preventDefault();
-      const box = drawer.querySelector<HTMLTextAreaElement>("#live-comment");
-      const text = box?.value.trim() ?? "";
-      if (!text) return;
-      ui.commentDraft = "";
-      session?.enqueue(text);
-    });
-  }
+  const panel = root.querySelector("#hybrid-panel");
+  if (panel && hybrid) bindHybridPanel(panel, hybrid);
+  root.querySelector<HTMLAnchorElement>("[data-testid='hybrid-strip']")?.addEventListener("click", (event) => {
+    event.preventDefault();
+    root.querySelector("#hybrid-panel")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
 }
 
 async function commitMoney(input: HTMLInputElement): Promise<void> {

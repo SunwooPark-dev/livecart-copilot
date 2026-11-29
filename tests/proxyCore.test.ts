@@ -3,9 +3,12 @@ import { handleClassify } from "../api/lib/handleClassify";
 import {
   DAILY_CAP,
   PER_IP_MAX,
+  LITE_MODEL,
+  LITE_TIMEOUT_MS,
   PRIMARY_MODEL,
-  MIDDLE_MODEL,
+  PRIMARY_TIMEOUT_MS,
   createRateStore,
+  readTier,
   runClassifyCascade,
 } from "../api/lib/proxyCore";
 
@@ -17,51 +20,56 @@ const text = JSON.stringify({
   risk: "low",
 });
 
-describe("classify proxy core", () => {
-  it("returns Carbon when the primary model succeeds", async () => {
+describe("classify proxy core (per-tier, no 504)", () => {
+  it("primary tier calls Carbon only, with a 7 s server timeout", async () => {
+    const calls: Array<{ model: string; timeoutMs: number; thinkingLevel?: string }> = [];
     const result = await runClassifyCascade({
       prompt: "Comment:\n2 bottles please",
-      callModel: async ({ model }) => {
-        if (model !== PRIMARY_MODEL) throw new Error("should not call middle model");
+      callModel: async ({ model, timeoutMs, thinkingLevel }) => {
+        calls.push({ model, timeoutMs, thinkingLevel });
         return { text };
       },
     });
-    expect(result).toEqual({ ok: true, text, model: PRIMARY_MODEL });
+    expect(calls).toEqual([{ model: PRIMARY_MODEL, timeoutMs: PRIMARY_TIMEOUT_MS, thinkingLevel: "HIGH" }]);
+    expect(result).toMatchObject({ ok: true, text, model: PRIMARY_MODEL, route: "proxy-carbon" });
   });
 
-  it("uses Neon when Carbon fails quickly and time remains", async () => {
+  it("lite tier calls flash-lite with an 8 s timeout and no thinking config", async () => {
+    const calls: Array<{ model: string; timeoutMs: number; thinkingLevel?: string }> = [];
     const result = await runClassifyCascade({
       prompt: "Comment:\nok",
-      budgetMs: 25_000,
-      now: () => 0,
-      callModel: async ({ model }) => {
-        if (model === PRIMARY_MODEL) {
-          const err = new Error("upstream") as Error & { status: number };
-          err.status = 429;
-          throw err;
-        }
+      tier: "lite",
+      callModel: async ({ model, timeoutMs, thinkingLevel }) => {
+        calls.push({ model, timeoutMs, thinkingLevel });
         return { text };
       },
     });
-    expect(result).toEqual({ ok: true, text, model: MIDDLE_MODEL });
+    expect(calls).toEqual([{ model: LITE_MODEL, timeoutMs: LITE_TIMEOUT_MS, thinkingLevel: undefined }]);
+    expect(result).toMatchObject({ ok: true, model: LITE_MODEL, route: "proxy-flash-lite" });
   });
 
-  it("does not start Neon when the remaining budget is too small", async () => {
-    let now = 0;
+  it("maps a Carbon timeout to a fast 504 with the route, not a 25 s hang", async () => {
     const result = await runClassifyCascade({
       prompt: "Comment:\nok",
-      budgetMs: 25_000,
-      now: () => now,
-      callModel: async ({ model }) => {
-        if (model !== PRIMARY_MODEL) throw new Error("neon should not run");
-        now = 20_000;
+      callModel: async () => {
         const err = new Error("timeout");
         err.name = "TimeoutError";
         throw err;
       },
     });
-    expect(result.ok).toBe(false);
-    if (!result.ok) expect(result.error).toBe("timeout");
+    expect(result).toMatchObject({ ok: false, error: "timeout", status: 504, route: "proxy-carbon" });
+  });
+
+  it("keeps every server timeout below the Vercel maxDuration", () => {
+    expect(PRIMARY_TIMEOUT_MS).toBeLessThan(30_000);
+    expect(LITE_TIMEOUT_MS).toBeLessThan(30_000);
+    expect(PRIMARY_TIMEOUT_MS + LITE_TIMEOUT_MS).toBeLessThan(30_000);
+  });
+
+  it("reads tier from the body and defaults to primary", () => {
+    expect(readTier({ prompt: "x", tier: "lite" })).toBe("lite");
+    expect(readTier({ prompt: "x" })).toBe("primary");
+    expect(readTier({ prompt: "x", tier: "neon" })).toBe("primary");
   });
 });
 
@@ -115,7 +123,7 @@ describe("handleClassify protections", () => {
       callModel: async () => ({ text }),
     });
     expect(result.status).toBe(200);
-    expect(result.body).toEqual({ ok: true, text, model: PRIMARY_MODEL });
+    expect(result.body).toMatchObject({ ok: true, text, model: PRIMARY_MODEL, route: "proxy-carbon" });
   });
 
   it("enforces max input length and the per-IP cap", async () => {
