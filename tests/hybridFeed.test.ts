@@ -11,6 +11,7 @@ import {
   orderLineText,
   renderFeedItem,
   renderHybridPanel,
+  shortBrowserAiError,
 } from "../src/ui/hybrid";
 
 function result(partial: Partial<ClassifyResult> = {}): ClassifyResult {
@@ -119,5 +120,20 @@ describe("hybrid panel", () => {
     expect(html).toContain("questions");
     expect(html).toContain("Held · needs review");
     expect(SAMPLE_COMMENTS.length).toBeGreaterThanOrEqual(5);
+  });
+});
+
+describe("shortBrowserAiError", () => {
+  it("labels an App Check rejection without leaking a URL or raw body", () => {
+    const text = shortBrowserAiError(new Error("AI: Error fetching from https://firebasevertexai.googleapis.com/ (403 App attestation failed)"));
+    expect(text).toBe("Firebase App Check rejected this browser");
+    expect(text).not.toMatch(/https?:/i);
+    expect(text).not.toMatch(/googleapis/i);
+  });
+
+  it("labels other Firebase failures without leaking a URL", () => {
+    const text = shortBrowserAiError(new Error("Failed to fetch https://firebasevertexai.googleapis.com/v1beta/models"));
+    expect(text).toBe("Firebase AI Logic was unavailable");
+    expect(text).not.toMatch(/https?:/i);
   });
 });

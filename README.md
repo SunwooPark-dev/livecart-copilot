@@ -18,7 +18,7 @@ Built for [#BuildHybridAI](https://firebasehybridaihackathon.devpost.com) (platf
 | Profit Check | Fix blockers: one click sets a below-floor target to the safe floor; a missing cost is never treated as $0 | `#/profit-check` |
 | Verify plan | A plan can only be verified when every included lot is calculable and eligible; any later edit makes it STALE | `#/planner` |
 | Show Card | Phone-first card per lot, largest text is **Do not sell below $X**; Sold / Skip / Next; selling strictly below the floor needs an explicit loss acknowledgement | `#/show-card` |
-| Classify comment | Paste a buyer comment. It is classified into typed JSON (`intent`, `is_easy`, `contains_private_info`, `route`, `risk`) on device or in the cloud, and the result line names the path that answered | Show Card, bottom |
+| Hybrid AI live comments | A live comment feed beside the Show Card (right column at desktop width, below the card on a phone). Each comment gets an **ON_DEVICE / IN_CLOUD / LOCAL_RULES** badge, the model name, the latency measured in the browser, the route that answered, a **PII masked** chip when masking changed the text, and the decision JSON (`intent`, `is_easy`, `contains_private_info`, `route`, `risk`). Also on the panel: an order list (pending → confirmed, `2 × Jacket`), counters for orders, questions, spam, other and review, a **Held · needs review** list, **End sale · order sheet**, **Download on-device model** (calls `initializeDeviceModel` after your click), **Simulate Nano unavailable**, and **Replay sample comments** | Show Card, Overview |
 
 ## Hybrid architecture
 
@@ -35,20 +35,24 @@ buyer comment
    heuristic PII mask (src/ai/masker.ts)       -> only the MASKED text continues
           |
           v
-   /api/classify  (Vercel function, server-side key) -> gemini-4-carbon, then gemini-4-neon
-          |  proxy error, 401/403/429, timeout, or no server key
+   1. /api/classify tier=primary -> gemini-4-carbon   server stops at 7 s, browser aborts at 8 s
+   2. /api/classify tier=lite    -> gemini-3.5-flash-lite  server 8 s, browser 9 s     -> IN_CLOUD
+          |  error, 4xx/5xx, timeout, or no server key (a failed tier is skipped for 60 s)
           v
-   Firebase AI Logic, InferenceMode.ONLY_IN_CLOUD, gemini-3.5-flash-lite (Spark plan, App Check) -> IN_CLOUD
-          |  circuit breaker open / saturated
+   3. Firebase AI Logic, InferenceMode.ONLY_IN_CLOUD, gemini-3.5-flash-lite (App Check), 9 s cap -> IN_CLOUD
+          |  App Check rejected / timeout / breaker open
           v
-   local heuristic classifier (nothing leaves the browser)
+   4. local rules in the browser, labeled LOCAL_RULES "no AI model" (nothing leaves the browser)
+
+ Each step logs `[LiveCart route] <route> ...` to the console; the server logs route, tier, status and ms (never the prompt).
 ```
 
 Design rules, all covered by unit tests:
 
 - **The model's `route` is only a suggestion.** The app forces local handling when `contains_private_info` is true or `risk` is `high`, and for easy order / question / spam.
 - **The router never uses `PREFER_ON_DEVICE`.** That mode can silently send a raw comment to the cloud while the on-device model downloads. The router uses `ONLY_ON_DEVICE`, catches the exception, masks, then calls the cloud with the masked text only. `tests/cloud-never-sees-raw.test.ts` asserts the cloud prompt never contains a raw secret.
-- **No dropped orders.** An order-like comment is recorded as a pending line before classification returns. If classification fails the comment is held, not lost.
+- **No dropped orders.** An order-like comment is recorded as a pending line before classification returns. Cloud failures end in labeled local rules, so a comment always gets a result. A comment is held for review only if the session itself throws, or marked needs-review when model JSON cannot be parsed.
+- **No 25 s hangs.** Every proxy request stops far below the 30 s Vercel limit (Carbon 7 s, flash-lite 8 s on the server; 8 s / 9 s in the browser). Hosted, 20 calls, 2026-11-29: p50 889 ms, p95 9.0 s end-to-end; flash-lite requests p50 869 ms, p95 1.19 s (`docs/bench/HOSTED_CLASSIFY_20261129.md`).
 - **Client cloud budget:** 15 requests per minute by default, timeouts, 429/5xx retry with jitter, circuit breaker (`src/ai/cloudGuard.ts`).
 - **Server proxy guardrails:** origin check, 2,000-character input cap, 15 requests per minute per IP, 800 per UTC day globally (`api/lib/proxyCore.ts`). The server key lives only in a Vercel sensitive environment variable. It is not in this repository or the client bundle.
 
@@ -82,7 +86,7 @@ Requires Node 20+ and npm.
 
 ```bash
 npm install
-npm test            # vitest: 178 tests
+npm test            # vitest
 npm run build       # tsc --noEmit + vite build
 npm run dev         # http://localhost:5173
 ```
@@ -101,8 +105,8 @@ BASE_URL=https://livecart-copilot.vercel.app npx playwright test # against the h
 
 1. Open the hosted demo in desktop Chrome.
 2. Planner -> **Review issues** -> **Set to floor** on Boots -> enter a cost of `12` for Tote -> **Verify plan**.
-3. On the Show Card, type a synthetic comment at the bottom and press **Classify comment**.
-4. The line under the box names the path: `Classified via ON_DEVICE` when Chrome has Gemini Nano ready, or `On-device model is not available ... Classifying masked text in the cloud. Model: ...` when it does not.
+3. On the Show Card, use the **Live comments** panel: press **Replay sample comments** or type a synthetic comment and press **Classify**.
+4. Each feed row shows a badge with the model and latency: **ON_DEVICE · Gemini Nano** when Chrome has Nano ready, otherwise **IN_CLOUD · gemini-3.5-flash-lite** (or `gemini-4-carbon` when it answers within 7 s), with a **PII masked** chip on the phone-number comment. If your Chrome reports Nano as downloadable, press **Download on-device model** first. **Simulate Nano unavailable** forces the masked cloud path for comparison.
 
 To check Nano in your Chrome: DevTools console -> `await LanguageModel.availability()` should return `available`. Nano needs desktop Chrome with enough disk and GPU/CPU headroom; see [Chrome's Prompt API requirements](https://developer.chrome.com/docs/ai/prompt-api).
 
@@ -121,9 +125,8 @@ To check Nano in your Chrome: DevTools console -> `await LanguageModel.availabil
 
 - **Synthetic data only.** Sample products, fee rule, and comments are fabricated. There is no marketplace integration, no payment, and no real order flow ("Sold" records a simulated sale).
 - **Storage is a browser adapter.** Data lives in `localStorage` with an IndexedDB backup. There is no server database, no sign-in, and no multi-user mode in the UI. Owner, Operator, and Viewer roles are tested through an in-memory test adapter that refuses to run when `NODE_ENV=production`. Postgres and auth are next steps.
-- **Comment results are shown as one status line**, not a full per-comment feed. The session data model (comment feed, pending orders, `inferenceSource`) and the post-stream order-sheet generator (`src/ai/generate.ts`) exist in code and tests, but the feed, order list, order sheet, and ON_DEVICE / IN_CLOUD badge are not rendered by the current screen.
-- **Cloud primary path is outside Firebase AI Logic.** The hosted demo first tries a server proxy to Gemini 4 models using a temporary hackathon quota key that is expected to be deleted around 2026-11-30. After that, cloud classification goes through Firebase AI Logic with `gemini-3.5-flash-lite` on the Spark (free) plan inside the 15 requests-per-minute client cap. The proxy path timed out (HTTP 504 after about 25 s) on several hosted calls on 2026-11-28.
-- **App Check can reject automated browsers.** On 2026-11-28 the App Check token exchange returned HTTP 403 in headless and `webdriver` Chrome on our test box, so the Firebase fallback was unavailable there. Real-browser behavior on a user's own Chrome is checked by hand before submission.
+- **Cloud primary path is outside Firebase AI Logic.** The hosted demo first tries a server proxy to Gemini 4 models using a temporary hackathon quota key that is expected to be deleted around 2026-11-30. After that, cloud classification goes through Firebase AI Logic with `gemini-3.5-flash-lite` on the Spark (free) plan inside the 15 requests-per-minute client cap. Before 2026-11-29 the proxy timed out (HTTP 504 after about 25 s). Carbon is still slow (26.5 s in a direct probe) and usually loses its 7 s window, so flash-lite answers most cloud calls.
+- **App Check rejects automated browsers.** On 2026-11-29 the App Check exchange returned 403 in headless Chromium and headless Chrome (`webdriver=true`), and 200 in headed Chrome without the automation flag, where Firebase AI Logic answered IN_CLOUD in 2.8 s (`docs/appcheck/APP_CHECK_FINDING_20261129.md`). When App Check rejects a browser, the comment is classified by local rules and labeled LOCAL_RULES; it is not held. Not yet checked on a user's own PC.
 - **Nano is not on every device.** It was not available on our development box, so the ON_DEVICE path has not been measured here. Unsupported browsers use the masked cloud path.
 - **Accuracy numbers are on a synthetic, self-labeled set.** `risk` was the weakest field in the earlier prompt run (159/200).
 

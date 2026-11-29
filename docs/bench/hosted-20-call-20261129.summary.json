@@ -1,0 +1,44 @@
+{
+  "base": "https://livecart-copilot.vercel.app",
+  "sha_then": "e32725bdacd105f3736d9300a623061011c10616",
+  "deployment": "dpl_BawFZAifnvK3rVFaKZVSQXmH7Es1",
+  "started_pt": "2026-11-29 02:10:26 PT",
+  "ended_pt": "2026-11-29 02:12:30 PT",
+  "calls": 20,
+  "script": "scripts/bench-hosted-classify.mjs",
+  "method": "client abort Carbon 8s then flash-lite 9s; skip a failed tier for 60s; 4500ms spacing; nearest-rank percentile index ceil(p/100*n)-1",
+  "note": "Measures /api/classify only. The live app would then try Firebase AI Logic (9s) and labeled local rules if both proxy tiers fail. This run did not exercise those steps.",
+  "endToEnd_ms": {
+    "p50": 806,
+    "p95": 8122,
+    "max": 9001
+  },
+  "success_n": 19,
+  "failed_n": 1,
+  "routes": {
+    "proxy-flash-lite": 19,
+    "failed": 1
+  },
+  "carbon_attempts": [
+    {
+      "status": "504",
+      "ms": 7241
+    },
+    {
+      "status": "504",
+      "ms": 7153
+    }
+  ],
+  "flash_lite_success_step_ms": {
+    "n": 19,
+    "p50": 795,
+    "p95": 963,
+    "min": 733,
+    "max": 963
+  },
+  "flash_lite_only_endToEnd_ms_carbon_skipped": {
+    "n": 17,
+    "p50": 795,
+    "p95": 963
+  }
+}

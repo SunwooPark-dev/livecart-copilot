@@ -59,6 +59,12 @@ export function badgeFor(result: ClassifyResult): Badge {
   return { label: "LOCAL_RULES", cls: "local", model: "rules on this device · no AI model" };
 }
 
+export function shortBrowserAiError(error: unknown): string {
+  const raw = error instanceof Error ? error.message : String(error);
+  if (/app[- ]?check|attest|\b403\b/i.test(raw)) return "Firebase App Check rejected this browser";
+  return "Firebase AI Logic was unavailable";
+}
+
 export function formatLatency(ms: number | undefined): string {
   if (ms === undefined || !Number.isFinite(ms)) return "—";
   if (ms < 1000) return `${Math.round(ms)} ms`;
@@ -267,7 +273,7 @@ async function downloadModel(deps: HybridDeps): Promise<void> {
     state.nano = "available";
     state.status = "Gemini Nano is ready. New comments classify ON_DEVICE; raw text stays in the browser.";
   } catch (error) {
-    state.status = `On-device model download failed (${error instanceof Error ? error.message : String(error)}). The cloud path stays on.`;
+    state.status = `On-device model download failed (${shortBrowserAiError(error)}). The cloud path stays on.`;
   } finally {
     state.downloadPct = null;
     redraw();
@@ -300,7 +306,7 @@ async function endSale(deps: HybridDeps): Promise<void> {
       );
       state.aiSummary = { text: result.text, source: `${result.inferenceSource} · PREFER_ON_DEVICE` };
     } catch (error) {
-      state.status = `Order sheet ready. The optional AI note was skipped (${error instanceof Error ? error.message.slice(0, 60) : "error"}).`;
+      state.status = `Order sheet ready. The optional AI note was skipped (${shortBrowserAiError(error)}).`;
     }
   }
   state.ending = false;
