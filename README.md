@@ -115,8 +115,8 @@ To check Nano in your Chrome: DevTools console -> `await LanguageModel.availabil
 | What | Result | Source |
 |---|---|---|
 | Spec acceptance IDs (FE 22, ST 20, TX 24, SE 12, UX 10) | 88 / 88 PASS | `docs/TRACEABILITY.md` |
-| Unit and domain tests (`npm test`) | 203 / 203 pass, 19 files | run on 2026-11-29 02:22:30 PT |
-| Hosted UI tests, 390px + 1280px Chromium | 13 / 13 pass | `BASE_URL=https://livecart-copilot.vercel.app npx playwright test`, 2026-11-29 02:22:31 PT on production `2e6b68a` (TEST-UX-001..010, below-BEP companion, HYBRID-FEED-390, HYBRID-FEED-1280) |
+| Unit and domain tests (`npm test`) | 215 / 215 pass, 19 files | run on 2026-11-29 02:31:36 PT |
+| Hosted UI tests, 390px + 1280px Chromium | 13 / 13 pass | `BASE_URL=https://livecart-copilot.vercel.app npx playwright test`, 2026-11-29 02:31:37–02:32:07 PT on production `05353ec` (TEST-UX-001..010, below-BEP companion, HYBRID-FEED-390, HYBRID-FEED-1280) |
 | Cloud classify, 200 synthetic comments, flash-lite, earlier prompt | intent 184/200 (92%), PII routed local 30/30, 0 raw secrets in the cloud prompt | `docs/S3_LOAD_TEST_20261126.md` |
 | Same set, later system prompt (tuned on this set, not held-out) | intent 200/200, route 200/200, `is_easy` 183/200 | `docs/bench/after-gemini-3.5-flash-lite.summary.json`, `docs/BENCHMARKS.md` |
 | Gemini Nano on-device accuracy and latency | **not measured** | no on-device run has been recorded |

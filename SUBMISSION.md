@@ -59,7 +59,7 @@ Solo sellers who run live shows price lots in their heads and sell fast. A "sold
 
 ## Accomplishments that we're proud of
 - A planner that makes the dangerous mistakes impossible by construction: unknown is never zero, a plan cannot be verified with unresolved lots, and a below-floor sale needs an explicit acknowledgement tied to the price and snapshot.
-- 88 / 88 acceptance IDs pass, 203 / 203 unit and domain tests pass, and 13 / 13 UI tests pass against the hosted app, including the hybrid-feed tests at 390 px and 1280 px.
+- 88 / 88 acceptance IDs pass, 215 / 215 unit and domain tests pass, and 13 / 13 UI tests pass against the hosted app, including the hybrid-feed tests at 390 px and 1280 px.
 - The privacy rule is testable: on a 200-comment synthetic set with 30 private-info comments, all 30 stayed local and no raw secret reached the cloud prompt.
 - Intent classification on that set: 184 / 200 (92%) with our first prompt on `gemini-3.5-flash-lite`. A later, longer prompt scored 200 / 200, but it was written after reading the first run's misses on this same set, so we do **not** present it as a held-out score.
 
@@ -101,8 +101,8 @@ No production keys, secrets, or personal data are in the repository, form, or vi
 | Claim in the text | Value | Source file |
 |---|---|---|
 | Acceptance IDs passing | 88 / 88 | `app/docs/TRACEABILITY.md` (Totals) |
-| Unit and domain tests | 203 / 203 (19 files) | re-run 2026-11-29 02:22:30 PT; `app/docs/TRACEABILITY.md` |
-| Hosted UI tests (11 Show Card at 390 px + 2 hybrid feed at 390/1280) | 13 / 13 | `BASE_URL=https://livecart-copilot.vercel.app HYBRID_EXPECT_CLOUD=1 npx playwright test`, 2026-11-29 02:22:31 PT on production 2e6b68a |
+| Unit and domain tests | 215 / 215 (19 files) | re-run 2026-11-29 02:31:36 PT; `app/docs/TRACEABILITY.md` |
+| Hosted UI tests (11 Show Card at 390 px + 2 hybrid feed at 390/1280) | 13 / 13 | `BASE_URL=https://livecart-copilot.vercel.app HYBRID_EXPECT_CLOUD=1 npx playwright test`, 2026-11-29 02:31:37–02:32:07 PT on production 05353ec |
 | Hosted 20-call classify: p50 889 ms, p95 9,001 ms end-to-end; flash-lite requests p50 869 ms, p95 1,193 ms; 19/20 answered by the proxy | as stated | `app/docs/bench/HOSTED_CLASSIFY_20261129.md`, `hosted-classify-20call-20261129.log` |
 | Intent 184/200 (92%), `other` 6/20, `risk` 159/200 | as stated | `S3_LOAD_TEST_20261126.md` |
 | 30/30 PII comments stayed local, 0 raw secrets in cloud prompt | as stated | `S3_LOAD_TEST_20261126.md` |
