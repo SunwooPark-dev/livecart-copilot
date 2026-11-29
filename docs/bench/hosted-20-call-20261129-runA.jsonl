@@ -1,0 +1,21 @@
+{"i":1,"route":"proxy-flash-lite","model":"gemini-3.5-flash-lite","ms":9195,"steps":"carbon:client-timeout:8001 lite:200:1193"}
+{"i":2,"route":"proxy-flash-lite","model":"gemini-3.5-flash-lite","ms":889,"steps":"carbon:skipped lite:200:889"}
+{"i":3,"route":"proxy-flash-lite","model":"gemini-3.5-flash-lite","ms":967,"steps":"carbon:skipped lite:200:967"}
+{"i":4,"route":"proxy-flash-lite","model":"gemini-3.5-flash-lite","ms":889,"steps":"carbon:skipped lite:200:888"}
+{"i":5,"route":"proxy-flash-lite","model":"gemini-3.5-flash-lite","ms":869,"steps":"carbon:skipped lite:200:869"}
+{"i":6,"route":"proxy-flash-lite","model":"gemini-3.5-flash-lite","ms":900,"steps":"carbon:skipped lite:200:900"}
+{"i":7,"route":"proxy-flash-lite","model":"gemini-3.5-flash-lite","ms":946,"steps":"carbon:skipped lite:200:946"}
+{"i":8,"route":"failed","model":null,"ms":9001,"steps":"carbon:skipped lite:client-timeout:9001"}
+{"i":9,"route":"proxy-flash-lite","model":"gemini-3.5-flash-lite","ms":738,"steps":"carbon:skipped lite:200:738"}
+{"i":10,"route":"proxy-flash-lite","model":"gemini-3.5-flash-lite","ms":773,"steps":"carbon:skipped lite:200:773"}
+{"i":11,"route":"proxy-flash-lite","model":"gemini-3.5-flash-lite","ms":8038,"steps":"carbon:504:7181 lite:200:857"}
+{"i":12,"route":"proxy-flash-lite","model":"gemini-3.5-flash-lite","ms":841,"steps":"carbon:skipped lite:200:841"}
+{"i":13,"route":"proxy-flash-lite","model":"gemini-3.5-flash-lite","ms":998,"steps":"carbon:skipped lite:200:998"}
+{"i":14,"route":"proxy-flash-lite","model":"gemini-3.5-flash-lite","ms":777,"steps":"carbon:skipped lite:200:777"}
+{"i":15,"route":"proxy-flash-lite","model":"gemini-3.5-flash-lite","ms":899,"steps":"carbon:skipped lite:200:899"}
+{"i":16,"route":"proxy-flash-lite","model":"gemini-3.5-flash-lite","ms":812,"steps":"carbon:skipped lite:200:812"}
+{"i":17,"route":"proxy-flash-lite","model":"gemini-3.5-flash-lite","ms":763,"steps":"carbon:skipped lite:200:762"}
+{"i":18,"route":"proxy-flash-lite","model":"gemini-3.5-flash-lite","ms":813,"steps":"carbon:skipped lite:200:813"}
+{"i":19,"route":"proxy-flash-lite","model":"gemini-3.5-flash-lite","ms":969,"steps":"carbon:skipped lite:200:969"}
+{"i":20,"route":"proxy-flash-lite","model":"gemini-3.5-flash-lite","ms":835,"steps":"carbon:skipped lite:200:835"}
+SUMMARY {"base":"https://livecart-copilot.vercel.app","calls":20,"at":"Sun Nov 29 2026 02:10:47 GMT-0800 (Pacific Standard Time)","endToEnd":{"p50":889,"p95":9001,"max":9195},"byRoute":{"proxy-flash-lite":{"n":19,"p50":889,"p95":9195},"failed":{"n":1,"p50":9001,"p95":9001}}}

@@ -58,6 +58,41 @@ The same Firebase AI Logic + App Check probe was repeated for `gemini-4-neon` on
 
 
 
+## Hosted 20-call latency runs (2026-11-29)
+
+Two scripts ran against the same production URL and the same per-IP cap at overlapping times, so these are not independent replications. Both used `scripts/bench-hosted-classify.mjs` (Carbon 8 s client abort, then flash-lite 9 s, 60 s tier skip, 4,500 ms spacing, nearest-rank percentile). Both measure `/api/classify` only (no Firebase / local-rules steps).
+
+**Run A** — 02:09–02:10:47 PT. Raw: `docs/bench/hosted-20-call-20261129-runA.jsonl`. Write-up: `docs/bench/HOSTED_CLASSIFY_20261129.md`. End-to-end p50 889 ms, p95 9,001 ms, max 9,195 ms. 19/20 answered by flash-lite; 1/20 lite client abort (call 8). Carbon attempts: 8,001 ms client abort and 7,181 ms HTTP 504. Flash-lite request p50 869 ms, p95 1,193 ms (the 9,001 ms timeout is in that set's max).
+
+**Run B** — 02:10:26–02:12:30 PT. Raw: `docs/bench/hosted-20-call-20261129.jsonl`. Summary: `docs/bench/hosted-20-call-20261129.summary.json`.
+
+## Hosted 20-call latency run (2026-11-29 02:10:26–02:12:30 PT)
+
+Script: `scripts/bench-hosted-classify.mjs` against https://livecart-copilot.vercel.app (production SHA `e32725b`, deployment `dpl_BawFZAifnvK3rVFaKZVSQXmH7Es1`). The script mimics the browser proxy chain: Carbon with an 8 s client abort, then `gemini-3.5-flash-lite` with a 9 s client abort, and skips a failed tier for 60 s. Spacing was 4,500 ms. Percentiles use nearest-rank index `ceil(p/100*n)-1`. Raw rows: `docs/bench/hosted-20-call-20261129.jsonl`. Summary: `docs/bench/hosted-20-call-20261129.summary.json`.
+
+This measures `/api/classify` only. The live app would then try Firebase AI Logic (9 s) and labeled local rules if both proxy tiers fail. Those last two steps were not in this run.
+
+| Scope | n | p50 | p95 | max / notes |
+|---|---:|---:|---:|---|
+| End-to-end (all 20 calls) | 20 | 806 ms | 8,122 ms | max 9,001 ms |
+| Answered by flash-lite proxy | 19 | 806 ms (e2e) | 8,122 ms (e2e) | 2 of these include a ~7 s Carbon 504 first |
+| Flash-lite proxy step only (HTTP 200) | 19 | 795 ms | 963 ms | min 733 ms, max 963 ms |
+| Flash-lite only, Carbon already skipped | 17 | 795 ms | 963 ms | typical live-feed path after the first Carbon miss |
+| Carbon attempts | 2 | — | — | both HTTP 504 at 7,241 ms and 7,153 ms (server budget is 7 s) |
+| Failed (flash-lite client abort) | 1 | 9,001 ms | 9,001 ms | call 19; Carbon was still in the 60 s skip window |
+
+The 8,122 ms end-to-end p95 is the Carbon-timeout-then-flash-lite path, not a slow flash-lite call. Carbon did not answer any of the 20 comments in this run.
+
+## Hosted cloud classify proxy — current timeouts (2026-11-29)
+
+The 2026-11-27 note below described an earlier in-function Carbon→Neon cascade with a 25 s budget. That path is no longer what the hosted demo runs. As of SHA `e32725b`:
+
+- The browser calls `/api/classify` with `tier=primary` (Carbon, `thinkingLevel=HIGH`, `serviceTier=priority`). The server stops Carbon at 7 s; the client aborts at 8 s.
+- On timeout or error, the browser calls `/api/classify` with `tier=lite` (`gemini-3.5-flash-lite`). The server stops it at 8 s; the client aborts at 9 s.
+- A tier that fails is skipped for 60 s so one slow model does not add seconds to every later comment. Only one Carbon probe runs at a time.
+- If both proxy tiers fail, the browser tries Firebase AI Logic `ONLY_IN_CLOUD` `gemini-3.5-flash-lite` (App Check, 9 s), then labeled local rules in the browser, which always answers.
+- After the temporary quota key is deleted (~2026-11-30) the proxy returns an error and the same Firebase-then-local-rules path keeps the demo usable, with the path named on each feed badge.
+
 ## Hosted cloud classify proxy (2026-11-27)
 
 The hosted demo still classifies on Firebase project `livecart-copilot` with `gemini-3.5-flash-lite` as the automatic fallback. A Vercel serverless function at `/api/classify` can call `gemini-4-carbon` first (`thinkingLevel=HIGH`, `serviceTier=priority`, 25s budget). If Carbon fails quickly and at least 8s remain, the function tries `gemini-4-neon` (`thinkingLevel=XHIGH`, `serviceTier=priority`). On proxy error, HTTP 401/403/429, timeout, or a missing server key, the browser falls back to the existing Firebase AI Logic flash-lite path. The UI shows the model that actually answered.

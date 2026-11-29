@@ -2,11 +2,11 @@
 
 Engine: `livecart-engine-v1.1.1`. Fixture: canonical L01–L10 in `app/src/fixtures/synthetic-fixtures.ts`.
 
-**Evidence run.** 2026-11-27 12:42 PT America/Los_Angeles (red-team follow-up).
+**Evidence run.** Official 88 IDs were first recorded 2026-11-27 12:42 PT America/Los_Angeles and remain PASS. Latest re-run of the wider suite:
 
-- Full domain: `npx vitest run` at 12:42:00 PT — **178 passed / 0 failed** (previous 177 plus `includeProduct`).
-- UX: `CI=1 npx playwright test` at 390×844 Chromium — **11 passed / 0 failed** (official TEST-UX-001..010 plus a new test that the loss-acknowledgement checkbox is hidden at and above the floor, and shown only strictly below BEP). Fresh screenshots in `docs/ux-evidence/`, including TEST-UX-007 and TEST-UX-008.
-- Official 88 IDs remain PASS. 별오 also confirmed 177/177 earlier at 12:38 PT, before this includeProduct test was added.
+- Full unit and domain: `npx vitest run` at 2026-11-29 02:22:30 PT — **203 passed / 0 failed**, 19 files (the 88-ID engine tests plus hybrid feed, timeout/fallback routing, a labeled-error helper, and 7-digit phone masking).
+- Hosted UX: `BASE_URL=https://livecart-copilot.vercel.app npx playwright test` at 2026-11-29 02:22:31 PT on production `2e6b68a` (`dpl_CMtpTji4YbeCtd9zKgBGo44nrUEv`) — **13 passed / 0 failed** (official TEST-UX-001..010, the below-BEP acknowledgement companion, and HYBRID-FEED-390 / HYBRID-FEED-1280). Screenshots in `docs/ux-evidence/`, including `HYBRID-feed-1280.png` and `HYBRID-feed-390.png`.
+- Official 88 IDs remain PASS (FE 22, ST 20, TX 24, SE 12, UX 10). The extra Playwright and hybrid unit tests are not part of those 88.
 
 Statuses used: PASS, FAIL, BLOCKED, NOT_RUN. A test that was not run is never a PASS.
 
@@ -140,5 +140,5 @@ Playwright Chromium, viewport 390×844. Command: `CI=1 npx playwright test`. Scr
 | TASK-G0 | Done. See `G0_APPROVAL.md`. Recovered original (user ~4k-char summary) `docs/SPEC_v1.1.1_original.md` sha256 `36fc9a6528ef5678076a1c3313cfbd3daf165f48ef583e664fd69558e641e484`. Working-detail condensed `docs/SPEC_v1.1.1.md` sha256 `4e25fd00cbd8922156cbcef568d18859575137417a520e2ff876169f4283cd56`. |
 | TASK-G1-DOMAIN | Done. Loss-confirmation ids (5-minute Clock TTL), per-workspace serialized `locked()` writes, PlanCheck / FeeRuleReviewEvent / InventoryMovement persistence, `getOperationByTypeAndKey`, no-TTL idempotency. |
 | TASK-G2-UI | Done. LiveCart UI (never ShowCart) wired to `LiveCartService` + `LocalStorageAdapter` (in-memory + IndexedDB backup because reCAPTCHA Enterprise was observed calling `localStorage.clear()`). Owner-only chrome, P1 UX items, Carbon proxy + fallback kept. |
-| TASK-G4-DEPLOY | Redeployed 2026-11-27 12:44:05 PT America/Los_Angeles after red-team fixes. Production deploy `dpl_6y9A1UFXHmG4HrRgvaR1s5NVQa3z` from `g1/spec-v1.1.1-domain` SHA `834d32d2248954c2e52c684247b25aa421671be6`. URL https://livecart-copilot.vercel.app — GET `/` HTTP 200 (title LiveCart Copilot, 0 ShowCart). Hosted Playwright 390px 12:44 PT: 11/11 PASS (official TEST-UX-001..010 plus the below-BEP acknowledgement test). Full vitest 178/178 at 12:44:56 PT. POST `/api/classify` HTTP 200, model `gemini-4-carbon`. |
+| TASK-G4-DEPLOY | Earlier production (2026-11-27): `dpl_6y9A1UFXHmG4HrRgvaR1s5NVQa3z` from SHA `834d32d`. Current production as of 2026-11-29 02:08 PT: SHA `e32725bdacd105f3736d9300a623061011c10616`, deployment `dpl_BawFZAifnvK3rVFaKZVSQXmH7Es1`, aliases `livecart-copilot.vercel.app`. GET `/` HTTP 200, title LiveCart Copilot, 0 ShowCart in the HTML or JS bundle. Hosted Playwright 02:09:57 PT: 13/13 PASS. Vitest 02:13:23 PT: 201/201 PASS. Hosted 20-call classify bench 02:10:26–02:12:30 PT: end-to-end p50 806 ms, p95 8,122 ms; 19/20 answered by flash-lite proxy; both Carbon attempts HTTP 504 at ~7.2 s; 1/20 flash-lite client abort at 9,001 ms (`docs/bench/hosted-20-call-20261129.summary.json`). Superseded by `0ae0f7e` (`dpl_BhRcVPPYBrTgFw8dXVQjDukDZPZ6`, 02:15:48 PT; labeled AI-note error; hosted Playwright 13/13 at 02:16:21 PT), then **current production `2e6b68a909e76e3aea2a38a259fbc4f10456a2b4`, deployment `dpl_CMtpTji4YbeCtd9zKgBGo44nrUEv`, ready 2026-11-29 02:19:21 PT** (masks 7-digit phone numbers like 555-0142 before any cloud call). GET `/` HTTP 200. Hosted Playwright 02:22:31 PT: 13/13 PASS. Vitest 02:22:30 PT: 203/203 PASS. |
 

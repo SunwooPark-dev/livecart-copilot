@@ -2,7 +2,7 @@
 
 - Target: https://livecart-copilot.vercel.app (production `e32725b`, deployment `dpl_BawFZAifnvK3rVFaKZVSQXmH7Es1`)
 - Run: 2026-11-29 02:09–02:10 PT from the box, `node scripts/bench-hosted-classify.mjs https://livecart-copilot.vercel.app 20 4500`
-- Raw log: `hosted-classify-20call-20261129.log` (one JSON line per call + SUMMARY)
+- Raw log: `hosted-classify-20call-20261129.log` and `hosted-20-call-20261129-runA.jsonl` (one JSON line per call + SUMMARY). A second, overlapping run at 02:10:26–02:12:30 PT is in `hosted-20-call-20261129.jsonl` (end-to-end p50 806 ms, p95 8,122 ms, max 9,001 ms). The two runs shared the same IP and daily cap, so they are not independent replications.
 - 20 calls, 4.5 s apart (stays under the 15/min per-IP cap). Prompts are already-masked synthetic comments.
 - The script copies the browser chain in `src/ai/proxyCloud.ts`: tier `primary` (Carbon, client abort 8 s) → tier `lite` (`gemini-3.5-flash-lite`, client abort 9 s). After Carbon fails it is skipped for 60 s. The Firebase and local-rules steps run only in the browser, so they are not part of this script.
 
