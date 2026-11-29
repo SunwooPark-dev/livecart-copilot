@@ -86,14 +86,14 @@ export function displayText(entry: { text: string; result: ClassifyResult }): st
 }
 
 export function orderLineText(order: Pick<TrackedOrder, "quantity" | "product" | "note">): string {
-  return `${order.quantity} × ${order.product}${order.note ? ` — ${order.note}` : ""}`;
+  return `${order.quantity} × ${order.product}${order.note ? ` · ${order.note}` : ""}`;
 }
 
 /** Deterministic order sheet built in the browser from masked line items. */
 export function localOrderSheet(session: Pick<SaleSession, "orders" | "questionCount" | "spamCount" | "otherCount" | "held">): string {
   const totals = new Map<string, { qty: number; pending: boolean }>();
   for (const order of session.orders) {
-    const key = order.product + (order.note ? ` — ${order.note}` : "");
+    const key = order.product + (order.note ? ` · ${order.note}` : "");
     const row = totals.get(key) ?? { qty: 0, pending: false };
     row.qty += order.quantity;
     row.pending = row.pending || order.status === "pending";

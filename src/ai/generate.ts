@@ -49,7 +49,7 @@ export function buildAggregatedInput(opts: Omit<GenerateOptions, "provider">): s
       ? "- (no orders captured)"
       : opts.orders
           .map((o) => {
-            const note = o.note ? ` (${maskPii(o.note).masked})` : "";
+            const note = o.note ? ` · ${maskPii(o.note).masked}` : "";
             const status = o.status === "pending" ? "pending" : "confirmed";
             return `- ${o.quantity} × ${maskPii(o.product).masked}${note} [${status}]`;
           })
